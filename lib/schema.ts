@@ -64,8 +64,8 @@ export function eventSchema(
     : event.date;
 
   // endDate pelo horário de fechamento do bar no dia do evento (fuso -03:00):
-  // domingo até 23h00; sexta até 03h00 e sábado até 03h30 do dia seguinte.
-  // Dias especiais fora de sex/sáb/dom usam 03h00 do dia seguinte.
+  // domingo até 00h00 (meia-noite); sexta até 03h00 e sábado até 03h30 do dia
+  // seguinte. Dias especiais fora de sex/sáb/dom usam 03h00 do dia seguinte.
   const [ey, em, ed] = event.date.split("-").map(Number);
   const diaSemana = new Date(Date.UTC(ey, em - 1, ed)).getUTCDay();
   const proximo = new Date(Date.UTC(ey, em - 1, ed));
@@ -76,7 +76,7 @@ export function eventSchema(
   const endDate = event.horaFim
     ? `${event.date}T${event.horaFim}:00-03:00`
     : diaSemana === 0
-      ? `${event.date}T23:00:00-03:00`
+      ? `${proximoISO}T00:00:00-03:00`
       : diaSemana === 6
         ? `${proximoISO}T03:30:00-03:00`
         : `${proximoISO}T03:00:00-03:00`;
