@@ -17,7 +17,7 @@ export const SITE = {
   telephone: "(41) 99677-5930",
   telephoneE164: "+55 41 99677-5930",
   whatsapp: "5541996775930",
-  email: "contatoclay@gmail.com",
+  email: "clayhighwaybar@gmail.com",
   priceRange: "R$$",
   /** Faixa de preço legível (Google Meu Negócio). */
   priceRangeHuman: "R$ 40–120",
