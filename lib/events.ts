@@ -1307,14 +1307,17 @@ export const events: ClayEvent[] = [
     title: "A História da Summer Eletrohits ao Vivo no Clay",
     date: "2026-12-05",
     genre: "Dance anos 2000 · DJ set",
-    banner: "/summer-eletrohits-clay-highway-bar-05-12.webp",
+    seoDescription:
+      "A História da Summer Eletrohits ao vivo no Clay Highway Bar, Curitiba, em 05/12/2026. DJ set de dance anos 2000 com DJ André Werneck e DJ Murillo Mongelo.",
+    banner: "/summer.png",
     bannerAlt:
-      "Banner de divulgação da festa Summer Eletrohits com DJ André Werneck no Clay Highway Bar",
+      "Banner de divulgação da festa Summer Eletrohits com DJ André Werneck e DJ Murillo Mongelo no Clay Highway Bar",
     plataforma: "Meaple/Sympla",
     linkIngresso: "https://meaple.com.br/clayhighwaybar/summerhits",
     nomeNaLista: { preco: 25 },
     lineup: [
       { name: "DJ André Werneck", role: "Criador da Summer Eletrohits" },
+      { name: "DJ Murillo Mongelo" },
     ],
     venue: CLAY_HIGHWAY,
     description:
