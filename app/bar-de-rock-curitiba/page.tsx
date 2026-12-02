@@ -93,6 +93,23 @@ export default function BarDeRockCuritibaPage() {
             ficar até o fim da noite. Quem prefere aplicativo de transporte também
             encontra a casa sem dificuldade pelo endereço na Linha Verde.
           </p>
+          <h2 className="font-display mt-2 text-2xl text-white">Perto de você</h2>
+          <p>
+            O Clay fica num ponto fácil para quem é da zona sul de Curitiba. Se
+            você mora no <strong>Capão Raso</strong>, no{" "}
+            <strong>Pinheirinho</strong>, no <strong>Sítio Cercado</strong>, no{" "}
+            <strong>Novo Mundo</strong>, no <strong>Portão</strong>, no{" "}
+            <strong>Xaxim</strong> ou na <strong>Fazendinha</strong>, está a
+            poucos minutos da casa. São bairros vizinhos, todos bem servidos pela
+            Linha Verde e pelas principais vias da região, o que deixa a ida e a
+            volta do show mais rápidas.
+          </p>
+          <p>
+            Esses bairros da zona sul concentram boa parte do público que
+            frequenta o Clay toda semana. Se você procura rock ao vivo perto de
+            casa, sem atravessar a cidade inteira, o Clay Highway é o bar de rock
+            mais próximo para quem é dessa parte de Curitiba.
+          </p>
         </div>
 
         {/* Bloco de informações práticas */}

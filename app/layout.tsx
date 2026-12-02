@@ -257,6 +257,12 @@ function Footer() {
           <Link href="/promocoes" className="hover:text-accent">
             Promoções
           </Link>
+          <Link href="/blog" className="hover:text-accent">
+            Blog
+          </Link>
+          <Link href="/curitiba-cidade-do-rock" className="hover:text-accent">
+            Curitiba cidade do rock
+          </Link>
           <Link href="/#como-chegar" className="hover:text-accent">
             Como chegar
           </Link>

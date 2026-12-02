@@ -15,12 +15,12 @@ export const metadata: Metadata = {
   // `absolute` evita o nome duplicado do template do layout ("%s · Clay Highway Bar").
   title: { absolute: "Nome na Lista | Clay Highway Bar" },
   description:
-    "Entre na lista VIP do Clay, bar de rock em Curitiba. Chegando até as 21h o ingresso sai no valor promocional. Cadastre nome, telefone e e-mail.",
+    "Coloque seu nome na lista do Clay Highway Bar e pague valor promocional chegando até as 21h. Bar de rock em Curitiba, na Linha Verde.",
   alternates: { canonical: "/nome-na-lista" },
   openGraph: {
     title: "Nome na Lista · Clay Highway Bar",
     description:
-      "Entre na lista VIP do Clay. Garanta o valor promocional da noite chegando até as 21h.",
+      "Coloque seu nome na lista do Clay Highway Bar e pague valor promocional chegando até as 21h. Bar de rock em Curitiba, na Linha Verde.",
     url: `${SITE.url}/nome-na-lista`,
     images: [
       { url: "/nome-na-lista-arte-v2.jpg", width: 1200, height: 675, alt: ARTE_ALT },
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Nome na Lista · Clay Highway Bar",
     description:
-      "Entre na lista VIP do Clay. Garanta o valor promocional da noite chegando até as 21h.",
+      "Coloque seu nome na lista do Clay Highway Bar e pague valor promocional chegando até as 21h. Bar de rock em Curitiba, na Linha Verde.",
     images: ["/nome-na-lista-arte-v2.jpg"],
   },
 };

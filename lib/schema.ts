@@ -132,3 +132,57 @@ export function eventSchema(
   }
   return data;
 }
+
+/** Schema.org BreadcrumbList (trilha de navegação). Usado em todas as páginas novas. */
+export function breadcrumbSchema(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.url,
+    })),
+  };
+}
+
+/** Schema.org Article para os posts do blog. */
+export function articleSchema(a: {
+  title: string;
+  description: string;
+  url: string;
+  image?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    inLanguage: "pt-BR",
+    image: `${SITE.url}${a.image ?? SITE.ogImage}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": a.url },
+    author: { "@type": "Organization", name: SITE.name, url: SITE.url },
+    publisher: {
+      "@type": "Organization",
+      name: SITE.name,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE.url}/logo-clay-highway.webp`,
+      },
+    },
+  };
+}
+
+/** Schema.org FAQPage. O texto das respostas deve vir sem marcação (texto puro). */
+export function faqSchema(items: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((it) => ({
+      "@type": "Question",
+      name: it.q,
+      acceptedAnswer: { "@type": "Answer", text: it.a },
+    })),
+  };
+}

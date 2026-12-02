@@ -10,6 +10,8 @@ const LINKS: { href: string; label: string }[] = [
   { href: "/cardapio", label: "Cardápio" },
   { href: "/galeria", label: "Galeria" },
   { href: "/promocoes", label: "Promoções" },
+  { href: "/blog", label: "Blog" },
+  { href: "/curitiba-cidade-do-rock", label: "Curitiba cidade do rock" },
   { href: "/bar-de-rock-curitiba", label: "Sobre" },
   { href: "#contato", label: "Contato" },
 ];
