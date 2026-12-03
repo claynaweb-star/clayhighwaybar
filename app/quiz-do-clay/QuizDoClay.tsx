@@ -12,6 +12,7 @@ import {
 import {
   TEMPO_MS,
   PERGUNTAS_POR_PARTIDA,
+  PARTIDAS_POR_DIA,
   isWhatsappQuizValido,
   type PerguntaCliente,
   type ResultadoPergunta,
@@ -30,7 +31,7 @@ const RELOGIO_R = 27;
 const RELOGIO_C = 2 * Math.PI * RELOGIO_R;
 
 // Cores do tempo (reloginho + linha), por fase dos segundos restantes:
-// verde 15→9 s, amarelo 8→5 s, vermelho 4→0 s. Transição suave entre elas.
+// verde 18 a 9 s, amarelo 8 a 5 s, vermelho 4 a 0 s. Transição suave entre elas.
 const COR_RELOGIO = {
   verde: "#2FB86A",
   amarelo: "#F2C23B",
@@ -75,6 +76,44 @@ function registrarWaDispositivo(wa: string): boolean {
     return true;
   } catch {
     return true;
+  }
+}
+
+// Partidas jogadas hoje por número, neste aparelho. Serve só para a tela de
+// resultado decidir entre "tente de novo" e "volte amanhã"; o limite de verdade
+// (PARTIDAS_POR_DIA) é validado no servidor. Guardado em localStorage por dia.
+const PARTIDAS_DIA_KEY = "quiz_partidas_dia";
+
+/** Quantas partidas este número já jogou hoje neste aparelho. */
+function partidasHojeDoWa(wa: string): number {
+  try {
+    const hoje = new Date().toISOString().slice(0, 10);
+    const raw = localStorage.getItem(PARTIDAS_DIA_KEY);
+    if (!raw) return 0;
+    const o = JSON.parse(raw);
+    if (!o || o.dia !== hoje || typeof o.porWa !== "object") return 0;
+    return Number(o.porWa[wa]) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Soma 1 à contagem de partidas de hoje deste número e devolve o novo total. */
+function registrarPartidaHoje(wa: string): number {
+  try {
+    const hoje = new Date().toISOString().slice(0, 10);
+    const raw = localStorage.getItem(PARTIDAS_DIA_KEY);
+    let o: { dia: string; porWa: Record<string, number> } = raw
+      ? JSON.parse(raw)
+      : { dia: hoje, porWa: {} };
+    if (!o || o.dia !== hoje || typeof o.porWa !== "object") {
+      o = { dia: hoje, porWa: {} };
+    }
+    o.porWa[wa] = (Number(o.porWa[wa]) || 0) + 1;
+    localStorage.setItem(PARTIDAS_DIA_KEY, JSON.stringify(o));
+    return o.porWa[wa];
+  } catch {
+    return 1;
   }
 }
 
@@ -758,6 +797,11 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
         return;
       }
       limparResultado(); // nova partida: descarta o resultado guardado anterior
+      // Conta a partida de hoje (só normal): a tela de resultado usa isso para
+      // decidir entre "tente de novo" e "volte amanhã". O limite real é no servidor.
+      if (data.teste !== true && entradaNormal) {
+        registrarPartidaHoje(telefoneDigits(whatsapp));
+      }
       setTeste(data.teste === true);
       gameTokenRef.current = data.gameToken;
       terminouRef.current = false;
@@ -912,6 +956,12 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
           novidades={novidades}
           retomarToken={retomarToken}
           onInicio={reiniciar}
+          onTentarDeNovo={iniciar}
+          podeTentarDeNovo={
+            final.faixa !== "lenda" &&
+            (teste ||
+              partidasHojeDoWa(telefoneDigits(whatsapp)) < PARTIDAS_POR_DIA)
+          }
         />
       )}
 
@@ -953,7 +1003,7 @@ function TelaIntro({
         <div className="w-full max-w-xs rounded-2xl border border-[#f2a93b]/50 bg-[#17120e] p-3">
           <p className="text-sm font-bold text-[#f2a93b]">Você já jogou hoje!</p>
           <p className="mt-0.5 text-xs text-muted">
-            É 1 partida por dia. Dá uma olhada no seu resultado:
+            São 2 partidas por dia. Dá uma olhada no seu resultado:
           </p>
           <button
             onClick={onVerResultado}
@@ -1610,6 +1660,8 @@ function TelaResultado({
   novidades,
   retomarToken,
   onInicio,
+  onTentarDeNovo,
+  podeTentarDeNovo,
 }: {
   final: ResultadoFinal;
   datas: DataLista[];
@@ -1618,6 +1670,8 @@ function TelaResultado({
   novidades: boolean;
   retomarToken: string;
   onInicio: () => void;
+  onTentarDeNovo: () => void;
+  podeTentarDeNovo: boolean;
 }) {
   const [dica, setDica] = useState("");
   const [compartilhando, setCompartilhando] = useState(false);
@@ -2002,6 +2056,28 @@ function TelaResultado({
       </div>
       <BlocoNomeNaLista datas={datas} nome={nome} whatsapp={whatsapp} novidades={novidades} />
 
+      {podeTentarDeNovo ? (
+        <div className="mt-1 flex w-full flex-col items-center gap-1.5">
+          <button
+            onClick={onTentarDeNovo}
+            className="glow-accent w-full max-w-xs rounded-2xl bg-accent px-6 py-4 font-display text-xl uppercase tracking-wide text-ink transition-transform active:scale-95"
+          >
+            Tentar de novo 🤘
+          </button>
+          {!final.teste && (
+            <span className="text-[13px] font-bold text-[#F2A93B]">
+              Você tem mais 1 chance hoje!
+            </span>
+          )}
+        </div>
+      ) : (
+        !final.teste && (
+          <p className="mt-1 text-[13px] font-bold text-[#A99C8C]">
+            Volte amanhã para jogar de novo!
+          </p>
+        )
+      )}
+
       {botaoInicio}
     </div>
   );
@@ -2086,7 +2162,7 @@ function TelaJaJogou({ onVoltar }: { onVoltar: () => void }) {
         <h2 className="font-display text-2xl text-fog">Você já jogou hoje!</h2>
       </div>
       <p className="max-w-xs text-sm text-muted">
-        É 1 partida por dia por WhatsApp. Volta amanhã pra tentar de novo e subir no ranking. 🤘
+        São 2 partidas por dia por WhatsApp e você já usou as duas. Volta amanhã pra jogar de novo e subir no ranking. 🤘
       </p>
       <button
         onClick={() =>

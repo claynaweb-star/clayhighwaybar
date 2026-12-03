@@ -66,6 +66,7 @@ var COLS_QUIZ = ['Dia', 'WhatsApp', 'Nome', 'Telefone', 'Pontos', 'Acertos', 'Te
 var COLS_SEMANA = ['Data e hora', 'Nome', 'WhatsApp', 'Aceita novidades', 'Pontos', 'Acertos', 'Tempo', 'Resultado', 'Código do prêmio'];
 
 var QUIZ_VALIDADE_DIAS = 30;
+var QUIZ_PARTIDAS_POR_DIA = 2; // partidas por dia por WhatsApp (a melhor vale no ranking)
 var COR_VENCEDOR = '#D9EAD3'; // verde claro da linha do vencedor do Quiz
 var ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem I, O, 0, 1
 
@@ -468,7 +469,7 @@ function quizEstadoPorCodigo_(ss) {
   return map;
 }
 
-/** Inicio de partida: aplica o limite de 1 por dia por WhatsApp. */
+/** Inicio de partida: aplica o limite de QUIZ_PARTIDAS_POR_DIA por dia por WhatsApp. */
 function quizStart_(d) {
   if (!dataValida_(d.dia)) return 'invalid';
   var wa = digits_(d.wa || d.telefone);
@@ -476,10 +477,14 @@ function quizStart_(d) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = sheetQuiz_(ss);
   var rows = sh.getDataRange().getValues();
+  var jogadasHoje = 0;
   for (var i = 1; i < rows.length; i++) {
     if (diaISO_(rows[i][0]) === String(d.dia) && digits_(rows[i][1]) === wa) {
-      return 'duplicate';
+      jogadasHoje++;
     }
+  }
+  if (jogadasHoje >= QUIZ_PARTIDAS_POR_DIA) {
+    return 'duplicate';
   }
   sh.appendRow([
     d.dia, wa, protegeFormula_(d.nome), protegeFormula_(d.telefone),
