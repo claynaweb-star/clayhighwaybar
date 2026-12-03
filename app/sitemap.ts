@@ -3,6 +3,11 @@ import { SITE } from "@/lib/site";
 import { events } from "@/lib/events";
 import { BLOG_POSTS } from "@/lib/blog";
 
+// Sempre gerado fresco: o sitemap muda a cada evento novo e não pode ficar preso
+// no cache durável da CDN entre deploys (foi o que segurava uma versão antiga no
+// ar com /cardapio depois de já ter sido removido do código).
+export const dynamic = "force-dynamic";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
