@@ -3,9 +3,9 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Cardápio · Petiscos, hambúrgueres e drinks | Clay Highway Bar",
+  title: { absolute: "Cardápio de petiscos e drinks | Clay Highway Bar" },
   description:
-    "O cardápio visual do Clay Highway Bar em Curitiba: hambúrgueres artesanais, petiscos, tira de picanha, pão de alho, drinks autorais, whisky e chopp gelado. Veja itens e valores no cardápio completo.",
+    "O cardápio do Clay Highway Bar em Curitiba: hambúrgueres artesanais, petiscos, pão de alho, drinks autorais e chopp gelado. Veja itens e valores.",
   alternates: { canonical: "/cardapio" },
   openGraph: {
     title: "Cardápio · Clay Highway Bar",

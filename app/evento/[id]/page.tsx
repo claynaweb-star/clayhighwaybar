@@ -24,10 +24,47 @@ export function generateStaticParams() {
   return events.map((event) => ({ id: event.id }));
 }
 
-/** Tipo do show pelo gênero real do evento, ex.: "Show de Reggae em Curitiba". */
-function generoEmCuritiba(event: ClayEvent): string {
-  const genero = event.genre?.split("·")[0].trim();
-  return genero ? `Show de ${genero} em Curitiba` : "Show ao vivo em Curitiba";
+/**
+ * Título SEO padronizado do evento, no máximo 60 caracteres, no formato
+ * "{Nome curto do evento} {dd/mm} em Curitiba | Clay". Se passar de 60, corta
+ * só o nome do evento (nunca a data nem "Curitiba"), de preferência num limite
+ * de vírgula ou dois-pontos, removendo conectores soltos no fim.
+ */
+function shortEventTitle(event: ClayEvent): string {
+  const suffix = ` ${formatEventDate(event.date).dayMonth} em Curitiba | Clay`;
+  const maxName = 60 - suffix.length;
+  // Remove um "em Curitiba" final do nome para não duplicar no título.
+  let name = event.title
+    .replace(/\s+em\s+Curitiba\b.*$/iu, "")
+    .replace(/[\s,:;+&·-]+$/u, "")
+    .trim();
+  if (name.length > maxName) {
+    let cut = "";
+    for (let i = 0; i < name.length; i++) {
+      if ((name[i] === "," || name[i] === ":") && i <= maxName) {
+        cut = name.slice(0, i);
+      }
+    }
+    if (!cut) {
+      const sub = name.slice(0, maxName);
+      const sp = sub.lastIndexOf(" ");
+      cut = sp > 0 ? sub.slice(0, sp) : sub;
+    }
+    name = cut
+      .replace(/\s+(?:do|da|de|dos|das|e|no|na|com|\+|&)$/iu, "")
+      .replace(/[\s,:;+&·-]+$/u, "")
+      .trim();
+  }
+  return `${name}${suffix}`;
+}
+
+/** Corta uma descrição em no máximo `max` caracteres (padrão 155), sem cortar palavra. */
+function clampDescription(s: string, max = 155): string {
+  if (s.length <= max) return s;
+  const sub = s.slice(0, max - 1);
+  const sp = sub.lastIndexOf(" ");
+  const base = sp > 40 ? sub.slice(0, sp) : sub;
+  return `${base.replace(/[\s,;:]+$/u, "")}…`;
 }
 
 /** Meta description ~150 caracteres com gênero, bandas, cidade e data. */
@@ -50,13 +87,12 @@ export async function generateMetadata({
   const event = getEventById(id);
   if (!event) return { title: "Evento não encontrado, Clay Highway" };
 
-  // Padrão SEO local usando o gênero real do evento, ex.:
-  // "Reggae no Clay, Show de Reggae em Curitiba | Clay Highway Bar".
-  // `absolute` evita que o template do layout ("%s · Clay Highway Bar") duplique o sufixo.
-  const title =
-    event.tituloSeo ??
-    `${event.title}, ${generoEmCuritiba(event)} | Clay Highway Bar`;
-  const description = event.seoDescription ?? metaDescription(event);
+  // Título curto padronizado (<= 60 caracteres). `absolute` evita que o template
+  // do layout ("%s · Clay Highway Bar") acrescente o nome de novo.
+  const title = shortEventTitle(event);
+  const description = clampDescription(
+    event.seoDescription ?? metaDescription(event),
+  );
   // Usa a versão leve da arte do evento (og/) — WhatsApp não renderiza a arte
   // original (2–3 MB). Sem banner, cai na imagem padrão do site.
   const image = ogImageForBanner(event.banner);

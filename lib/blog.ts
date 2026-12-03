@@ -44,7 +44,7 @@ export const CURITIBA_PAGE: Article = {
   slug: "/curitiba-cidade-do-rock",
   title: "Curitiba, a cidade mais rock do Brasil | Clay Highway Bar",
   description:
-    "Por que Curitiba respira rock: festivais, bandas, palcos históricos e onde ouvir rock ao vivo hoje. Conheça o Clay Highway Bar, o bar de rock mais avaliado da cidade.",
+    "Por que Curitiba respira rock: festivais, bandas, palcos históricos e onde ouvir rock ao vivo hoje no Clay Highway Bar, o bar de rock da cidade.",
   keywords: [
     "curitiba cidade do rock",
     "rock em curitiba",
@@ -129,9 +129,9 @@ export const CURITIBA_PAGE: Article = {
 export const BLOG_POSTS: Article[] = [
   {
     slug: "onde-ouvir-rock-ao-vivo-em-curitiba",
-    title: "Onde ouvir rock ao vivo em Curitiba: guia para o fim de semana",
+    title: "Onde ouvir rock ao vivo em Curitiba no fim de semana",
     description:
-      "Guia prático para curtir rock ao vivo em Curitiba: dias, horários, como economizar na entrada e por que o Clay Highway Bar é o bar de rock mais avaliado da cidade.",
+      "Guia prático para curtir rock ao vivo em Curitiba: dias, horários e como economizar na entrada do Clay Highway Bar, o bar de rock mais avaliado.",
     keywords: [
       "rock ao vivo curitiba",
       "onde ouvir rock em curitiba",
@@ -264,7 +264,7 @@ export const BLOG_POSTS: Article[] = [
   },
   {
     slug: "festa-anos-80-e-flashback-em-curitiba",
-    title: "Festa anos 80 e flashback em Curitiba: onde dançar os clássicos",
+    title: "Festa anos 80 e flashback em Curitiba",
     description:
       "Saudade dos anos 80 e 90? Veja onde curtir festa flashback e rock nacional ao vivo em Curitiba, com bandas no palco.",
     keywords: [
@@ -315,7 +315,7 @@ export const BLOG_POSTS: Article[] = [
   },
   {
     slug: "rock-de-graca-em-curitiba-no-domingo",
-    title: "Rock de graça em Curitiba: domingos com entrada gratuita no Clay",
+    title: "Rock de graça em Curitiba: entrada gratuita no Clay",
     description:
       "Procurando programa gratuito em Curitiba no domingo? O Clay Highway Bar tem domingos com rock ao vivo e entrada gratuita. Veja as próximas datas.",
     keywords: [
@@ -479,7 +479,7 @@ export const BLOG_POSTS: Article[] = [
   },
   {
     slug: "moto-e-rock-em-curitiba",
-    title: "Moto e rock em Curitiba: o ponto de encontro dos motociclistas",
+    title: "Moto e rock em Curitiba: ponto dos motociclistas",
     description:
       "Motociclista em Curitiba? O Clay Highway Bar, na Linha Verde, é ponto de encontro de moto e rock, com noites temáticas e rock ao vivo.",
     keywords: [

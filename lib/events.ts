@@ -33,6 +33,11 @@ export type ClayEvent = {
   seoTitle?: string;
   /** Meta description SEO customizada (sobrescreve a gerada automaticamente). */
   seoDescription?: string;
+  /**
+   * Data de publicação/anúncio do evento (ISO YYYY-MM-DD), usada como validFrom
+   * do Offer no schema. Opcional: sem ela, estima-se 45 dias antes do show.
+   */
+  publishedAt?: string;
   /** ISO date (YYYY-MM-DD) */
   date: string;
   /** Horário de início "HH:MM" (opcional — alguns eventos ainda não têm horário divulgado). */

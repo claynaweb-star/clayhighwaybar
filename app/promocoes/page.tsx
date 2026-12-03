@@ -6,12 +6,12 @@ import { SITE } from "@/lib/site";
 import { SocialLinks } from "@/components/SocialLinks";
 
 export const metadata: Metadata = {
-  title: "Promoções · Entrada gratuita e meia-entrada | Clay Highway Bar",
+  title: { absolute: "Promoções e entrada gratuita | Clay Highway Bar" },
   description:
-    "Promoções do Clay Highway Bar em Curitiba: shows com entrada gratuita, meia-entrada garantida por lei e como reservar camarote. Acompanhe as ofertas das noites de rock.",
+    "Promoções do Clay Highway Bar em Curitiba: shows com entrada gratuita, meia-entrada garantida por lei e reserva de camarote. Veja as ofertas.",
   alternates: { canonical: "/promocoes" },
   openGraph: {
-    title: "Promoções · Clay Highway Bar",
+    title: "Promoções e entrada gratuita | Clay Highway Bar",
     description:
       "Shows com entrada gratuita, meia-entrada e camarotes no Clay Highway Bar, Curitiba.",
     url: `${SITE.url}/promocoes`,

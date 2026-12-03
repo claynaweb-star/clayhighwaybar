@@ -1,14 +1,59 @@
-import { SITE } from "./site";
+import { SITE, ogImageForBanner } from "./site";
 import { type ClayEvent, getUpcomingEvents, isFree } from "./events";
 
 function postalAddress() {
   return {
     "@type": "PostalAddress",
-    streetAddress: SITE.address.street,
+    streetAddress: SITE.address.streetSchema,
+    postalCode: SITE.address.postalCode,
     addressLocality: SITE.address.city,
     addressRegion: SITE.address.state,
     addressCountry: SITE.address.country,
   };
+}
+
+/** Coordenadas geográficas do Clay (mesmas da home), para reuso em schemas. */
+function geoCoordinates() {
+  return {
+    "@type": "GeoCoordinates",
+    latitude: SITE.geo.lat,
+    longitude: SITE.geo.lng,
+  };
+}
+
+/**
+ * Menor valor de ingresso do evento, como string em reais (ex.: "20").
+ * Eventos gratuitos retornam "0". Quando não há preço conhecido, retorna null
+ * (o campo price é omitido do schema em vez de inventar um valor).
+ */
+function minEventPrice(event: ClayEvent): string | null {
+  if (isFree(event)) return "0";
+  const candidatos: number[] = [];
+  if (event.price) {
+    const n = Number(event.price.replace(/[^\d,]/g, "").replace(",", "."));
+    if (!Number.isNaN(n) && n > 0) candidatos.push(n);
+  }
+  if (event.nomeNaLista?.preco) candidatos.push(event.nomeNaLista.preco);
+  if (candidatos.length === 0) return null;
+  const min = Math.min(...candidatos);
+  return Number.isInteger(min) ? String(min) : min.toFixed(2);
+}
+
+/**
+ * Data em que a oferta passa a valer (validFrom do Offer). Usa `publishedAt` do
+ * evento quando informado; senão, estima 45 dias antes do show (quando os
+ * ingressos costumam entrar à venda) em vez de usar o próprio dia do show.
+ */
+function offerValidFromISO(event: ClayEvent): string {
+  if (event.publishedAt) return `${event.publishedAt}T00:00:00-03:00`;
+  const [y, m, d] = event.date.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - 45);
+  const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+    2,
+    "0",
+  )}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+  return `${iso}T00:00:00-03:00`;
 }
 
 function openingHoursSpecification() {
@@ -101,19 +146,27 @@ export function eventSchema(
     availability: event.soldOut
       ? "https://schema.org/SoldOut"
       : "https://schema.org/InStock",
-    validFrom: `${event.date}T00:00:00-03:00`,
+    validFrom: offerValidFromISO(event),
   };
-  if (isFree(event)) {
-    offer.price = "0";
-  } else if (event.price) {
-    offer.price = event.price.replace(/[^\d,]/g, "").replace(",", ".");
+  const price = minEventPrice(event);
+  if (price !== null) {
+    offer.price = price;
   }
 
   const data: Record<string, unknown> = {
     "@type": "MusicEvent",
     name: `${event.title}, ${SITE.shortName}`,
     description: event.description,
-    ...(event.banner ? { image: `${SITE.url}${event.banner}` } : {}),
+    ...(event.banner
+      ? {
+          // Lista com a arte do evento (og/ é a versão leve 16:9). A arte
+          // original entra junto para o Google ter mais de uma opção.
+          image: [
+            `${SITE.url}${ogImageForBanner(event.banner)}`,
+            `${SITE.url}${event.banner}`,
+          ],
+        }
+      : {}),
     startDate,
     endDate,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -121,7 +174,9 @@ export function eventSchema(
     location: {
       "@type": "MusicVenue",
       name: SITE.name,
+      url: SITE.url,
       address: postalAddress(),
+      geo: geoCoordinates(),
     },
     ...(event.lineup.length > 0
       ? {

@@ -16,8 +16,7 @@ const url = `${SITE.url}/show-de-rock-curitiba-hoje`;
 
 export const metadata: Metadata = {
   title: {
-    absolute:
-      "Show de rock em Curitiba hoje e neste fim de semana | Clay Highway Bar",
+    absolute: "Show de rock em Curitiba hoje | Clay Highway Bar",
   },
   description:
     "Veja os shows de rock em Curitiba hoje e no fim de semana no Clay Highway Bar, na Linha Verde. Agenda atualizada, ingressos e Nome na Lista.",

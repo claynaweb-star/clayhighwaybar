@@ -3,12 +3,14 @@ import Link from "next/link";
 import { SITE, fullAddress, whatsappLink } from "@/lib/site";
 
 const OG_TITLE = "Política de Menores, Clay Highway Bar";
+const DESCRIPTION =
+  "Entrada de menores no Clay Highway Bar, Curitiba: valores por faixa etária em shows da casa e especiais, pagamento na portaria e documentos.";
 const OG_DESCRIPTION =
   "Política de entrada de menores no Clay Highway Bar em Curitiba: valores por faixa etária em shows da casa e em shows especiais, pagamento na portaria e documentos obrigatórios.";
 
 export const metadata: Metadata = {
-  title: "Política de Menores · Entrada e valores | Clay Highway Bar",
-  description: OG_DESCRIPTION,
+  title: { absolute: "Política de menores | Clay Highway Bar" },
+  description: DESCRIPTION,
   alternates: { canonical: "/politica-de-menores" },
   openGraph: {
     title: OG_TITLE,

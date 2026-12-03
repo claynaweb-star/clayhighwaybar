@@ -36,6 +36,9 @@ export const SITE = {
   wazeUrl: "https://waze.com/ul?ll=-25.5055251,-49.2824415&navigate=yes",
   address: {
     street: "Linha Verde, nº 17.253",
+    /** Endereço completo (logradouro, número e bairro) usado no schema.org. */
+    streetSchema: "BR-116 (Linha Verde), 17.253, Capão Raso",
+    postalCode: "81690-300",
     city: "Curitiba",
     state: "PR",
     country: "BR",

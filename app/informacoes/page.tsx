@@ -3,9 +3,9 @@ import Link from "next/link";
 import { SITE, fullAddress, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Informações e regras · Meia-entrada e acesso | Clay Highway Bar",
+  title: { absolute: "Informações e regras de acesso | Clay Highway Bar" },
   description:
-    "Regras de meia-entrada, entrada de menores e acesso aos shows do Clay Highway Bar em Curitiba. Documentos aceitos, classificação etária e informações da bilheteria.",
+    "Regras de meia-entrada, entrada de menores e acesso aos shows do Clay Highway Bar em Curitiba. Documentos, classificação etária e bilheteria.",
   alternates: { canonical: "/informacoes" },
 };
 

@@ -54,7 +54,7 @@ export default function AgendaPage() {
           AGENDA
         </p>
         <h1 className="font-display mt-2 text-4xl text-white sm:text-5xl">
-          Todos os shows
+          Agenda de shows do Clay Highway Bar em Curitiba
         </h1>
         <p className="mt-2 max-w-xl text-muted">
           Filtre por mês ou escolha uma data específica para achar seu próximo

@@ -14,12 +14,12 @@ const BAR_FAQ = [
 ];
 
 export const metadata: Metadata = {
-  title: "Bar de rock em Curitiba · Clay Highway Bar",
+  title: { absolute: "Bar de rock em Curitiba com shows ao vivo | Clay Highway Bar" },
   description:
-    "Conheça o Clay Highway, o bar de rock em Curitiba: música ao vivo toda semana, rock, blues e garage, cerveja gelada e palco na Linha Verde. Endereço, horário e agenda.",
+    "Conheça o Clay Highway, bar de rock em Curitiba: shows ao vivo toda semana, rock, blues e garage na Linha Verde. Veja endereço, horário e agenda.",
   alternates: { canonical: "/bar-de-rock-curitiba" },
   openGraph: {
-    title: "Bar de rock em Curitiba · Clay Highway Bar",
+    title: "Bar de rock em Curitiba com shows ao vivo | Clay Highway Bar",
     description:
       "O bar de rock em Curitiba com shows ao vivo toda semana na Linha Verde. Rock, blues e garage.",
     url: `${SITE.url}/bar-de-rock-curitiba`,

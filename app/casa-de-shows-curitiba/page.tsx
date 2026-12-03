@@ -10,7 +10,7 @@ const url = `${SITE.url}/casa-de-shows-curitiba`;
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Casa de shows em Curitiba com rock ao vivo | Clay Highway Bar",
+    absolute: "Casa de shows de rock em Curitiba | Clay Highway Bar",
   },
   description:
     "Procurando casa de shows em Curitiba? O Clay Highway Bar tem shows de rock ao vivo toda sexta, sábado e domingo na Linha Verde. Veja a agenda.",

@@ -21,9 +21,9 @@ import { Testimonials } from "@/components/Testimonials";
 import { testimonials } from "@/lib/testimonials";
 
 export const metadata: Metadata = {
-  title: "Clay Highway Bar | Bar de Rock com Shows ao Vivo em Curitiba",
+  title: { absolute: "Clay Highway Bar | Bar de rock ao vivo em Curitiba" },
   description:
-    "O bar de rock mais avaliado do Google em Curitiba. Shows ao vivo toda semana, tributos, bandas autorais e cerveja gelada. Confira a agenda e garanta seu ingresso.",
+    "O bar de rock mais avaliado do Google em Curitiba. Shows ao vivo toda semana, tributos e bandas autorais. Confira a agenda e garanta seu ingresso.",
   alternates: { canonical: "/" },
 };
 

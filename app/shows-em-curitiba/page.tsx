@@ -7,12 +7,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { localBusinessSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Shows em Curitiba · Agenda de shows ao vivo | Clay Highway Bar",
+  title: { absolute: "Shows em Curitiba ao vivo | Clay Highway Bar" },
   description:
-    "Agenda de shows ao vivo em Curitiba no Clay Highway Bar. Veja os próximos shows de rock, blues e garage, line-ups completos e compre ingressos pela Sympla ou Meaple.",
+    "Agenda de shows ao vivo em Curitiba no Clay Highway Bar. Próximos shows de rock, blues e garage, line-ups completos e ingressos pela Sympla ou Meaple.",
   alternates: { canonical: "/shows-em-curitiba" },
   openGraph: {
-    title: "Shows em Curitiba · Clay Highway Bar",
+    title: "Shows em Curitiba ao vivo | Clay Highway Bar",
     description:
       "Próximos shows ao vivo em Curitiba: rock, blues e garage no Clay Highway Bar.",
     url: `${SITE.url}/shows-em-curitiba`,

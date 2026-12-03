@@ -5,12 +5,12 @@ import { getEventById } from "@/lib/events";
 import { SITE, ogImageForBanner } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Galeria · Fotos dos shows e do público | Clay Highway Bar",
+  title: { absolute: "Galeria de fotos dos shows | Clay Highway Bar" },
   description:
-    "Galeria de fotos do Clay Highway Bar em Curitiba: público lotado, bandas ao vivo no palco, o ambiente da casa na Linha Verde e os petiscos e drinks. Veja a energia das noites de rock.",
+    "Fotos do Clay Highway Bar em Curitiba: público lotado, bandas no palco, o ambiente da casa na Linha Verde e os petiscos. Veja as noites de rock.",
   alternates: { canonical: "/galeria" },
   openGraph: {
-    title: "Galeria · Clay Highway Bar",
+    title: "Galeria de fotos dos shows | Clay Highway Bar",
     description:
       "Público, bandas ao vivo e o clima das noites de rock no Clay Highway Bar, Curitiba.",
     url: `${SITE.url}/galeria`,

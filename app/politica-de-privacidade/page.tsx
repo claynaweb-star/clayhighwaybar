@@ -3,9 +3,9 @@ import Link from "next/link";
 import { SITE, fullAddress } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Politica de Privacidade | Clay Highway Bar",
+  title: { absolute: "Politica de Privacidade | Clay Highway Bar" },
   description:
-    "Como o Clay Highway Bar coleta, usa e protege os dados pessoais informados no site, incluindo o cadastro da promocao Nome na Lista e o Quiz do Clay (nome, telefone e e-mail), conforme a LGPD.",
+    "Como o Clay Highway Bar coleta, usa e protege seus dados pessoais no site, incluindo o cadastro Nome na Lista e o Quiz do Clay, conforme a LGPD.",
   alternates: { canonical: "/politica-de-privacidade" },
 };
 
