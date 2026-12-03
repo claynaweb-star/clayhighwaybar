@@ -4,6 +4,26 @@ import { SITE, ogImageForBanner } from "@/lib/site";
 import { events } from "@/lib/events";
 import { diasAbertos, valorNormal } from "@/lib/nome-na-lista";
 import { NomeNaListaForm } from "./NomeNaListaForm";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+
+const url = `${SITE.url}/nome-na-lista`;
+
+/** Perguntas frequentes da promoção (também viram schema FAQPage). */
+const NOME_NA_LISTA_FAQ = [
+  {
+    q: "Como colocar o nome na lista?",
+    a: "Escolha a data do show nesta página, preencha seu nome e WhatsApp e confirme. Pronto: seu nome entra na lista daquela noite no Clay Highway Bar.",
+  },
+  {
+    q: "Até que horas vale o valor promocional?",
+    a: "O valor da lista vale para quem chega até as 21h. Depois desse horário, a entrada passa a ser a do valor normal da bilheteria.",
+  },
+  {
+    q: "Quanto custa?",
+    a: "O valor promocional muda conforme a data e aparece ao escolher o show no cadastro. É sempre menor que a entrada normal da noite.",
+  },
+];
 
 // Imagem usada nas datas que não têm evento cadastrado.
 const IMAGEM_SEM_EVENTO = "/nome-na-lista-destaque.jpg";
@@ -52,7 +72,16 @@ export default function NomeNaListaPage() {
   });
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-14">
+    <>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Início", url: SITE.url },
+          { name: "Nome na Lista", url },
+        ])}
+      />
+      <JsonLd data={faqSchema(NOME_NA_LISTA_FAQ)} />
+
+      <section className="mx-auto max-w-5xl px-5 py-14">
       {/* Logo da promoção no topo, tamanho moderado */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -112,6 +141,7 @@ export default function NomeNaListaPage() {
           </div>
         )}
       </div>
-    </section>
+      </section>
+    </>
   );
 }

@@ -26,12 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    {
-      url: `${SITE.url}/cardapio`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+    // /cardapio NÃO entra: redireciona (301) para o cardápio externo (ola.click).
+    // No sitemap só entram URLs que respondem 200 e têm canonical para elas mesmas.
     {
       url: `${SITE.url}/galeria`,
       lastModified: now,
@@ -114,7 +110,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const eventRoutes: MetadataRoute.Sitemap = events.map((event) => ({
     url: `${SITE.url}/evento/${event.id}`,
-    lastModified: now,
+    // lastmod real: data de publicação do evento quando informada; senão, o deploy.
+    lastModified: event.publishedAt ? new Date(event.publishedAt) : now,
     changeFrequency: "weekly",
     priority: 0.7,
   }));

@@ -6,11 +6,14 @@ import {
   events,
   formatEventDate,
   getEventById,
+  getUpcomingEvents,
   hasTicketLink,
   isDirectSale,
   isFree,
+  isUpcoming,
   type ClayEvent,
 } from "@/lib/events";
+import { EventCard } from "@/components/EventCard";
 import { JsonLd } from "@/components/JsonLd";
 import { eventSchema } from "@/lib/schema";
 import { SITE, camaroteWhatsappUrl, ogImageForBanner } from "@/lib/site";
@@ -131,6 +134,11 @@ export default async function EventPage({
   const free = isFree(event);
   const direct = isDirectSale(event);
   const canBuy = hasTicketLink(event) && !event.soldOut;
+  // Evento que já passou: a página fica no ar com um aviso e os próximos 3 shows.
+  const jaPassou = !isUpcoming(event);
+  const proximos = jaPassou
+    ? getUpcomingEvents().filter((e) => e.id !== event.id).slice(0, 3)
+    : [];
   // Venda por banda: cada artista tem seu próprio link de ingresso (ex.: Curitiba
   // Autoral Lab). Quando presente, substitui o botão único por um botão por banda.
   const perBandTickets = event.lineup.filter((artist) => artist.ticketUrl);
@@ -177,6 +185,13 @@ export default async function EventPage({
               </span>
             )}
           </div>
+
+          {jaPassou && (
+            <div className="mt-6 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-fog">
+              Este evento já aconteceu. Veja os próximos shows do Clay logo
+              abaixo.
+            </div>
+          )}
 
           {event.banner && (
             <Image
@@ -566,6 +581,26 @@ export default async function EventPage({
           </div>
         </aside>
       </section>
+
+      {/* PRÓXIMOS SHOWS (só em evento que já passou) */}
+      {jaPassou && proximos.length > 0 && (
+        <section className="mx-auto max-w-4xl px-5 pb-12">
+          <h2 className="font-display text-2xl text-white">
+            Próximos shows no Clay
+          </h2>
+          <div className="mt-4 grid gap-4">
+            {proximos.map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </div>
+          <Link
+            href="/agenda"
+            className="mt-6 inline-block text-sm font-semibold text-accent hover:underline"
+          >
+            Ver agenda completa →
+          </Link>
+        </section>
+      )}
 
       {/* RODAPÉ DE INGRESSOS (política da plataforma / SAC) */}
       {event.ticketFooter && event.ticketFooter.length > 0 && (
