@@ -673,7 +673,7 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
   useEffect(() => {
     if (tela !== "resultado" || !final || somFinalRef.current) return;
     somFinalRef.current = true;
-    if (final.faixa === "lenda") somRef.current?.vitoria();
+    if (final.faixa === "lenda") somRef.current?.vitoriaJingle();
     else somRef.current?.derrota();
   }, [tela, final]);
 

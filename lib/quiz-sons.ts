@@ -46,8 +46,14 @@ const EFEITOS_ARQUIVO = {
   erro: "/sons/plateia-erro.mp3",
 } as const;
 
-/** Volume dos efeitos em arquivo (0 a 1). */
-const VOL_EFEITO_ARQUIVO = 0.6;
+/** Jingle do Clay, tocado na vitória (10/10). Só a tela de resultado usa. */
+const JINGLE_VITORIA = "/jingleclay.mp3";
+
+/** Volume dos efeitos (acerto/erro), em arquivo ou sintetizados (0 a 1). */
+const VOL_EFEITO = 0.6;
+
+/** Volume do jingle de vitória (0 a 1). */
+const VOL_JINGLE = 0.7;
 
 export class MotorDeSom {
   private ctx: Ctx | null = null;
@@ -58,6 +64,7 @@ export class MotorDeSom {
   // quando a partida começa, para tocarem sem atraso no celular.
   private bufAcerto: AudioBuffer | null = null;
   private bufErro: AudioBuffer | null = null;
+  private bufJingle: AudioBuffer | null = null;
   private efeitosPedidos = false;
 
   // Música de fundo (loop de rock sintetizado).
@@ -150,6 +157,9 @@ export class MotorDeSom {
     void carregar(EFEITOS_ARQUIVO.erro).then((b) => {
       this.bufErro = b;
     });
+    void carregar(JINGLE_VITORIA).then((b) => {
+      this.bufJingle = b;
+    });
   }
 
   /** Toca um buffer decodificado num volume fixo, direto na saída (sem bloquear). */
@@ -162,6 +172,123 @@ export class MotorDeSom {
     src.connect(g);
     g.connect(ctx.destination);
     src.start();
+  }
+
+  /** Saída de efeito num volume fixo (não passa pelo ganho mestre). */
+  private saidaEfeito(vol = VOL_EFEITO): GainNode {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    g.connect(ctx.destination);
+    return g;
+  }
+
+  /**
+   * Miado de gato curto e simpático (~0,6s), sintetizado: tom sobe e depois
+   * desce ("mi-au"), com vibrato, formante por filtro passa-banda e envelope
+   * suave. Usado no acerto quando não há o arquivo de som.
+   */
+  private miau(): void {
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime;
+    const dur = 0.6;
+    const saida = this.saidaEfeito();
+
+    // Formante de vogal "eow": passa-banda realçando ~1,2 kHz.
+    const formante = ctx.createBiquadFilter();
+    formante.type = "bandpass";
+    formante.frequency.value = 1200;
+    formante.Q.value = 6;
+    formante.connect(saida);
+
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    // "mi-au": sobe de 520 para 900 Hz e cai para 380 Hz.
+    osc.frequency.setValueAtTime(520, t0);
+    osc.frequency.linearRampToValueAtTime(900, t0 + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(380, t0 + dur);
+
+    // Vibrato leve para soar mais "animal".
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 12;
+    lfoGain.gain.value = 18;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(1, t0 + 0.05);
+    env.gain.setValueAtTime(1, t0 + dur * 0.6);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    osc.connect(env);
+    env.connect(formante);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+    lfo.start(t0);
+    lfo.stop(t0 + dur + 0.02);
+  }
+
+  /**
+   * "Aaah" de plateia decepcionada (~1,5s), sintetizado: várias vozes
+   * (osciladores levemente desafinados) com formante de vogal "a" mais um ruído
+   * filtrado de fundo, todas com o tom descendo. Usado no erro/tempo sem arquivo.
+   */
+  private plateia(): void {
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime;
+    const dur = 1.5;
+    const saida = this.saidaEfeito();
+
+    // Formante da vogal "a": passa-banda largo em torno de 900 Hz.
+    const formante = ctx.createBiquadFilter();
+    formante.type = "bandpass";
+    formante.frequency.value = 900;
+    formante.Q.value = 1.2;
+    formante.connect(saida);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(1, t0 + 0.12);
+    env.gain.setValueAtTime(1, t0 + dur * 0.5);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    env.connect(formante);
+
+    // Coro de vozes desafinadas, todas caindo de tom (decepção).
+    const bases = [196, 220, 233, 262, 294];
+    for (const base of bases) {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      const detune = (Math.random() - 0.5) * 14;
+      o.frequency.setValueAtTime(base, t0);
+      o.frequency.exponentialRampToValueAtTime(base * 0.8, t0 + dur);
+      o.detune.value = detune;
+      const vg = ctx.createGain();
+      vg.gain.value = 0.16;
+      o.connect(vg);
+      vg.connect(env);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    }
+
+    // Ruído filtrado de fundo (textura de muita gente).
+    const n = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1000;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.12;
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(env);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
   }
 
   // ---- blocos de síntese -------------------------------------------------
@@ -423,13 +550,10 @@ export class MotorDeSom {
     if (!this.pronto()) return;
     this.duckMusica();
     if (this.bufAcerto) {
-      this.tocarBuffer(this.bufAcerto, VOL_EFEITO_ARQUIVO);
+      this.tocarBuffer(this.bufAcerto, VOL_EFEITO);
       return;
     }
-    const t = this.ctx!.currentTime;
-    this.tom(880, t, 0.12, "sine", 0.5);
-    this.tom(1320, t + 0.08, 0.22, "sine", 0.5);
-    this.palmas(t + 0.12, 0.9, 0.35);
+    this.miau();
   }
 
   /** Errou / acabou o tempo: "aaah" de plateia (arquivo). Sem ele, buzzer curto. */
@@ -437,12 +561,20 @@ export class MotorDeSom {
     if (!this.pronto()) return;
     this.duckMusica();
     if (this.bufErro) {
-      this.tocarBuffer(this.bufErro, VOL_EFEITO_ARQUIVO);
+      this.tocarBuffer(this.bufErro, VOL_EFEITO);
       return;
     }
-    const t = this.ctx!.currentTime;
-    this.tom(180, t, 0.28, "sawtooth", 0.4, undefined, 110);
-    this.tom(90, t, 0.3, "square", 0.25);
+    this.plateia();
+  }
+
+  /** Vitória 10/10: jingle do Clay (arquivo, 70%). Sem o arquivo, fanfarra sintetizada. */
+  vitoriaJingle(): void {
+    if (!this.pronto()) return;
+    if (this.bufJingle) {
+      this.tocarBuffer(this.bufJingle, VOL_JINGLE);
+      return;
+    }
+    this.vitoria();
   }
 
   /** 10/10: fanfarra (arpejo ascendente) + palmas maiores. */
