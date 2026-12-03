@@ -524,7 +524,7 @@ export const events: ClayEvent[] = [
     time: "19:00",
     ocultarHorario: true,
     genre: "Tributo / Hard rock",
-    banner: "/freework-tributo-nazareth-clay-highway-bar-20-12.jfif",
+    banner: "/freework-tributo-nazareth-clay-highway-bar-20-12.webp",
     bannerAlt:
       "Banner do Freework no Clay Highway Bar em Curitiba, tributo ao Nazareth com entrada free",
     plataforma: "Gratuito",
