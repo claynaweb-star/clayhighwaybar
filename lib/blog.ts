@@ -374,17 +374,17 @@ export const BLOG_POSTS: Article[] = [
     description:
       "Ideias do que fazer em Curitiba à noite, de passeios clássicos a shows de rock ao vivo. Termine a noite no Clay Highway Bar, na Linha Verde.",
     keywords: [
+      "o que fazer em curitiba",
       "o que fazer em curitiba à noite",
-      "o que fazer em curitiba no fim de semana",
-      "balada curitiba",
-      "rolê curitiba",
+      "onde ir em curitiba",
+      "noite curitibana",
       "vida noturna curitiba",
     ],
     h1: "O que fazer em Curitiba à noite: ideias para o fim de semana",
     blocks: [
       {
         type: "p",
-        text: "Curitiba tem fama de cidade tranquila, mas quem conhece a noite sabe que ela tem muito mais a oferecer. Separamos ideias para montar o seu roteiro.",
+        text: "Curitiba tem fama de cidade tranquila, mas quem conhece a **noite curitibana** sabe que ela tem muito mais a oferecer. Se você está pensando em **onde ir em Curitiba** no fim de semana, separamos ideias para montar o seu roteiro.",
       },
       { type: "h2", text: "1. Comece pelos cartões-postais iluminados" },
       {
@@ -478,49 +478,50 @@ export const BLOG_POSTS: Article[] = [
     ],
   },
   {
-    slug: "moto-e-rock-em-curitiba",
-    title: "Moto e rock em Curitiba: ponto dos motociclistas",
+    slug: "melhores-lugares-para-sair-em-curitiba",
+    title: "Melhores lugares para sair em Curitiba à noite | Clay",
     description:
-      "Motociclista em Curitiba? O Clay Highway Bar, na Linha Verde, é ponto de encontro de moto e rock, com noites temáticas e rock ao vivo.",
+      "Os melhores lugares para sair em Curitiba à noite: bares de rock, baladas e shows ao vivo por região. O Clay Highway Bar, na Linha Verde, é destaque.",
     keywords: [
-      "bar de motociclista curitiba",
-      "moto e rock curitiba",
-      "motoclube curitiba",
-      "encontro de motos curitiba",
-      "bar motoqueiro curitiba",
+      "melhores lugares para sair em curitiba",
+      "onde sair em curitiba à noite",
+      "bares em curitiba",
+      "baladas em curitiba",
+      "vida noturna curitiba",
     ],
-    h1: "Moto e rock em Curitiba: o ponto de encontro dos motociclistas",
+    h1: "Os melhores lugares para sair em Curitiba à noite",
     blocks: [
       {
         type: "p",
-        text: "Moto e rock sempre andaram juntos. Em Curitiba, essa combinação tem endereço: o **Clay Highway Bar**, na **Linha Verde (BR-116)**, com uma moto no logo e rock ao vivo no palco.",
+        text: "Curitiba tem fama de cidade séria, mas a noite curitibana é cheia de opção: bar de rock, balada, show ao vivo e aquele rolê que vai até de madrugada. Montamos um guia rápido por tipo de programa e por região.",
       },
-      { type: "h2", text: "Noites de moto e rock" },
+      { type: "h2", text: "Bares de rock e música ao vivo" },
       {
         type: "p",
-        text: "O Clay recebe noites temáticas para motociclistas, como a **Noite Moto e Rock**, e festivais como o **Motorblack Rock Festival**. Fique de olho na [agenda](/agenda) para as próximas datas.",
+        text: "Para quem curte guitarra no talo, o programa é bar de rock com banda no palco. O **Clay Highway Bar**, na **Linha Verde (BR-116), 17.253, Capão Raso**, é o **bar de rock mais avaliado de Curitiba**, com mais de 9.400 avaliações e nota 4,7 no Google. Tem show ao vivo toda sexta, sábado e domingo: tributos, rock nacional, flashback e festas temáticas. Veja a [agenda](/agenda).",
       },
-      { type: "h2", text: "Motoclubes e grupos" },
+      { type: "h2", text: "Baladas e pista até tarde" },
       {
         type: "p",
-        text: "Tem um motoclube ou grupo de motociclistas e quer marcar um encontro no Clay? Fale com a gente pelo WhatsApp (41) 99677-5930. Para grupos, dá para reservar camarote.",
+        text: "Depois do show, a pista do Clay segue com DJ e flashback até 3h30 na sexta e no sábado. É a [balada rock em Curitiba](/balada-rock-curitiba) para quem quer dançar os clássicos sem fórmula pronta.",
       },
-      { type: "h2", text: "Por que o Clay" },
+      { type: "h2", text: "Por região da cidade" },
+      {
+        type: "p",
+        text: "O **centro** e o **Largo da Ordem** concentram bares para começar a noite; a **zona sul**, no **Capão Raso**, é onde fica o Clay, fácil de chegar pela Linha Verde de qualquer bairro e da região metropolitana.",
+      },
+      { type: "h2", text: "Como aproveitar melhor" },
       {
         type: "ul",
         items: [
-          "Na **Linha Verde**, fácil de chegar de qualquer região de Curitiba e da região metropolitana",
-          "**Rock ao vivo** toda sexta, sábado e domingo",
-          "**Bar de rock mais avaliado de Curitiba**, com mais de 9.400 avaliações e nota 4,7 no Google",
+          "**Chegue até as 21h** com o [Nome na Lista](/nome-na-lista) e pague o valor promocional.",
+          "**Vai em grupo?** Reserve um camarote.",
+          "**Domingo** o Clay abre das 19h às 00h, e em datas selecionadas a entrada é gratuita (veja [Promoções](/promocoes)).",
         ],
       },
       {
         type: "p",
-        text: "**Endereço:** Linha Verde (BR-116), 17.253, Capão Raso, Curitiba.",
-      },
-      {
-        type: "p",
-        text: "Leia também: [Curitiba, a cidade mais rock do Brasil](/curitiba-cidade-do-rock)",
+        text: "Leia também: [O que fazer em Curitiba à noite](/blog/o-que-fazer-em-curitiba-a-noite)",
       },
     ],
   },

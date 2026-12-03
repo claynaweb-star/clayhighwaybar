@@ -5,6 +5,9 @@
 /fidelidade        https://portal.fidelimax.com.br/         200!
 /fidelidade/*      https://portal.fidelimax.com.br/:splat   200!
 
+# Reposicionamento: a antiga pagina de moto virou guia da noite curitibana.
+/blog/moto-e-rock-em-curitiba   /blog/melhores-lugares-para-sair-em-curitiba   301
+
 # Redirects 301 — migração Wix → Netlify (clayhighwaybar.com.br)
 # Formato Netlify: <origem>  <destino>  <status>
 

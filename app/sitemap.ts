@@ -88,6 +88,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${SITE.url}/balada-rock-curitiba`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${SITE.url}/onde-ir-em-curitiba`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
+    {
       url: `${SITE.url}/politica-de-privacidade`,
       lastModified: now,
       changeFrequency: "monthly",

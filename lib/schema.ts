@@ -80,6 +80,8 @@ export function localBusinessSchema() {
       "Claymore",
     ],
     description: SITE.description,
+    keywords:
+      "bar de rock Curitiba, balada rock Curitiba, shows ao vivo Curitiba, noite curitibana, o que fazer em Curitiba",
     url: SITE.url,
     image: SITE.photos.map((p) => `${SITE.url}${p.src}`),
     telephone: SITE.telephoneE164,

@@ -21,9 +21,12 @@ import { Testimonials } from "@/components/Testimonials";
 import { testimonials } from "@/lib/testimonials";
 
 export const metadata: Metadata = {
-  title: { absolute: "Clay Highway Bar | Bar de rock ao vivo em Curitiba" },
+  title: {
+    absolute: "Clay Highway Bar | Bar de rock e balada com shows em Curitiba",
+  },
   description:
     "O bar de rock mais avaliado do Google em Curitiba. Shows ao vivo toda semana, tributos e bandas autorais. Confira a agenda e garanta seu ingresso.",
+  keywords: ["bar de rock em Curitiba", "shows ao vivo", "balada rock"],
   alternates: { canonical: "/" },
 };
 
@@ -57,10 +60,10 @@ const STRUCTURE = [
     ),
   },
   {
-    title: "Ambiente motociclista",
-    text: "A alma beer & rock na Linha Verde: clima de estrada, motoclube e rock de verdade.",
+    title: "Balada rock até 3h30",
+    text: "Depois dos shows a pista segue com DJ e flashback: a balada rock de Curitiba na Linha Verde vai até 3h30 na sexta e no sábado.",
     icon: (
-      <path d="M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm14 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-9-3h6l-3-5H8m2 5-2-5m9 5-2-6h-2" />
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
     ),
   },
 ];

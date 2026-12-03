@@ -254,6 +254,12 @@ function Footer() {
           <Link href="/show-de-rock-curitiba-hoje" className="hover:text-accent">
             Show de rock hoje
           </Link>
+          <Link href="/balada-rock-curitiba" className="hover:text-accent">
+            Balada rock em Curitiba
+          </Link>
+          <Link href="/onde-ir-em-curitiba" className="hover:text-accent">
+            Onde ir em Curitiba hoje
+          </Link>
           <Link href="/cardapio" className="hover:text-accent">
             Cardápio
           </Link>

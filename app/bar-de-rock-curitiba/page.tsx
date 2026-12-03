@@ -52,7 +52,7 @@ export default function BarDeRockCuritibaPage() {
           {/*
             PERSONALIZAR: adicionar aqui a história real de fundação do Clay.
             Ex.: em que ano o bar abriu, quem começou, de onde veio o nome
-            "Clay Highway", a ligação com o motoclube / a estrada, os primeiros
+            "Clay Highway", a ligação com a estrada e o rock, os primeiros
             shows. Escreva com suas palavras, no mesmo tom pessoal dos parágrafos
             acima. NÃO inventar datas/nomes — preencher só com o que for real.
           */}
@@ -97,7 +97,7 @@ export default function BarDeRockCuritibaPage() {
             cidade, com o letreiro iluminado bem visível na via.
           </p>
           <p>
-            Chegar de carro ou de moto é tranquilo: a região tem estacionamento e
+            Chegar de carro é tranquilo: a região tem estacionamento e
             vagas na rua no entorno da casa, o que facilita a vida de quem quer
             ficar até o fim da noite. Quem prefere aplicativo de transporte também
             encontra a casa sem dificuldade pelo endereço na Linha Verde.
