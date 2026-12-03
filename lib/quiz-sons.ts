@@ -1,6 +1,8 @@
 /**
- * Efeitos sonoros do Quiz do Clay, sintetizados com a Web Audio API — nenhum
- * arquivo de áudio, nada de direitos autorais, e o som só "liga" depois do
+ * Efeitos sonoros do Quiz do Clay na Web Audio API. A trilha e a maioria dos
+ * efeitos são sintetizados (sem direitos autorais); o acerto e o erro usam dois
+ * arquivos de licença livre em /public/sons/ (miado de gato e plateia), com
+ * queda para o efeito sintetizado se o arquivo faltar. O som só "liga" depois do
  * primeiro gesto do usuário (toque em COMEÇAR), como exigem os celulares.
  *
  * Volume moderado (ganho mestre baixo). O estado ligado/desligado é lembrado no
@@ -34,10 +36,29 @@ const MUS_GUITAR: (number | null)[] = [
 ];
 void E3;
 
+/**
+ * Efeitos em arquivo (licença livre, uso comercial sem atribuição), tocados a
+ * 60% de volume. Ficam em /public/sons/. Se o arquivo não carregar, o jogo cai
+ * no efeito sintetizado equivalente (nada quebra, nada atrasa a próxima tela).
+ */
+const EFEITOS_ARQUIVO = {
+  acerto: "/sons/miado-acerto.mp3",
+  erro: "/sons/plateia-erro.mp3",
+} as const;
+
+/** Volume dos efeitos em arquivo (0 a 1). */
+const VOL_EFEITO_ARQUIVO = 0.6;
+
 export class MotorDeSom {
   private ctx: Ctx | null = null;
   private master: GainNode | null = null;
   private _ligado = true;
+
+  // Efeitos em arquivo (miado no acerto, plateia no erro), decodificados uma vez
+  // quando a partida começa, para tocarem sem atraso no celular.
+  private bufAcerto: AudioBuffer | null = null;
+  private bufErro: AudioBuffer | null = null;
+  private efeitosPedidos = false;
 
   // Música de fundo (loop de rock sintetizado).
   private musicaBus: GainNode | null = null;
@@ -94,6 +115,8 @@ export class MotorDeSom {
         this.master.connect(this.ctx.destination);
       }
       if (this.ctx.state === "suspended") void this.ctx.resume();
+      // Pré-carrega os efeitos em arquivo assim que a partida começa.
+      this.precarregarEfeitos();
     } catch {
       /* áudio indisponível */
     }
@@ -101,6 +124,44 @@ export class MotorDeSom {
 
   private pronto(): boolean {
     return this._ligado && this.ctx !== null && this.master !== null;
+  }
+
+  /**
+   * Baixa e decodifica os efeitos em arquivo uma única vez (no início da
+   * partida). Tolerante a falhas: se algum arquivo faltar ou não decodificar, o
+   * buffer fica nulo e o jogo usa o efeito sintetizado no lugar.
+   */
+  private precarregarEfeitos(): void {
+    if (this.efeitosPedidos || !this.ctx) return;
+    this.efeitosPedidos = true;
+    const carregar = async (url: string): Promise<AudioBuffer | null> => {
+      try {
+        const resp = await fetch(url, { cache: "force-cache" });
+        if (!resp.ok) return null;
+        const bytes = await resp.arrayBuffer();
+        return await this.ctx!.decodeAudioData(bytes);
+      } catch {
+        return null;
+      }
+    };
+    void carregar(EFEITOS_ARQUIVO.acerto).then((b) => {
+      this.bufAcerto = b;
+    });
+    void carregar(EFEITOS_ARQUIVO.erro).then((b) => {
+      this.bufErro = b;
+    });
+  }
+
+  /** Toca um buffer decodificado num volume fixo, direto na saída (sem bloquear). */
+  private tocarBuffer(buf: AudioBuffer, vol: number): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    src.buffer = buf;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start();
   }
 
   // ---- blocos de síntese -------------------------------------------------
@@ -357,20 +418,28 @@ export class MotorDeSom {
     this.tom(1050, t, 0.05, "square", 0.35);
   }
 
-  /** Acertou: "ding" alegre + palminha curta de palmas. */
+  /** Acertou: miado de gato curto (arquivo). Sem o arquivo, "ding" + palminha. */
   acerto(): void {
     if (!this.pronto()) return;
     this.duckMusica();
+    if (this.bufAcerto) {
+      this.tocarBuffer(this.bufAcerto, VOL_EFEITO_ARQUIVO);
+      return;
+    }
     const t = this.ctx!.currentTime;
     this.tom(880, t, 0.12, "sine", 0.5);
     this.tom(1320, t + 0.08, 0.22, "sine", 0.5);
     this.palmas(t + 0.12, 0.9, 0.35);
   }
 
-  /** Errou / acabou o tempo: buzzer suave e curto. */
+  /** Errou / acabou o tempo: "aaah" de plateia (arquivo). Sem ele, buzzer curto. */
   erro(): void {
     if (!this.pronto()) return;
     this.duckMusica();
+    if (this.bufErro) {
+      this.tocarBuffer(this.bufErro, VOL_EFEITO_ARQUIVO);
+      return;
+    }
     const t = this.ctx!.currentTime;
     this.tom(180, t, 0.28, "sawtooth", 0.4, undefined, 110);
     this.tom(90, t, 0.3, "square", 0.25);

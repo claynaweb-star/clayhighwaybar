@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     absolute: "Quiz do Clay | Teste seu conhecimento de rock e ganhe prêmios",
   },
   description:
-    "Jogue o Quiz do Clay: 10 perguntas de rock, 10 segundos cada. Gabarite e ganhe entrada grátis no Clay Highway Bar, em Curitiba. Depende só do seu conhecimento.",
+    "Jogue o Quiz do Clay: 10 perguntas de rock, 18 segundos cada. Gabarite e ganhe entrada grátis no Clay Highway Bar, em Curitiba.",
   // Página ESCONDIDA: fora do sitemap e sem link no site. Não indexar nem seguir.
   robots: { index: false, follow: false },
   alternates: { canonical: "/quiz-do-clay" },
@@ -135,7 +135,7 @@ export default async function QuizDoClayPage() {
             </p>
             <p>
               <span className="font-semibold text-fog">A partida.</span> Cada partida tem 10
-              perguntas de diferentes níveis de dificuldade, de múltipla escolha, com 15 segundos
+              perguntas de diferentes níveis de dificuldade, de múltipla escolha, com 18 segundos
               cada. Você tem direito a 1 partida por dia por número de WhatsApp. Se sair da tela
               durante uma pergunta (trocar de aba, minimizar ou abrir outro app), aquela pergunta
               é perdida.

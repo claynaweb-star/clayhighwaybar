@@ -8,7 +8,7 @@
 import { telefoneDigits } from "@/lib/nome-na-lista";
 
 /** Tempo de cada pergunta, em milissegundos. */
-export const TEMPO_MS = 15_000;
+export const TEMPO_MS = 18_000;
 
 /**
  * Folga de rede ao conferir o tempo no servidor. A resposta pode levar um
@@ -23,8 +23,11 @@ export const SEGUNDOS_VERMELHO = 4;
 /** Número de perguntas por partida. */
 export const PERGUNTAS_POR_PARTIDA = 10;
 
-/** Quantas perguntas difíceis por partida. */
-export const QTD_DIFICEIS = 2;
+/**
+ * Quantas perguntas difíceis por partida. Reduzido de 2 para 1 para deixar o
+ * quiz cerca de 20% mais fácil: a vaga liberada vira uma pergunta média.
+ */
+export const QTD_DIFICEIS = 1;
 
 /**
  * Menor posição (base 0) que pode receber uma pergunta difícil: índice 2 = 3ª

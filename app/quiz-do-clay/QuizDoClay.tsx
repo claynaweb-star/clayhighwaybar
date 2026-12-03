@@ -604,7 +604,7 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
       if (barraRef.current) barraRef.current.style.width = `${frac * 100}%`;
       const seg = Math.max(0, Math.ceil(restante / 1000));
       if (segRef.current) segRef.current.textContent = String(seg);
-      // Fase da cor pelos segundos restantes: 15–9 verde, 8–5 amarelo, 4–0 vermelho.
+      // Fase da cor pelos segundos restantes: 18 a 9 verde, 8 a 5 amarelo, 4 a 0 vermelho.
       const novaFase: FaseRelogio = seg >= 9 ? "verde" : seg >= 5 ? "amarelo" : "vermelho";
       if (novaFase !== faseRef.current) {
         faseRef.current = novaFase;
@@ -981,7 +981,7 @@ function TelaIntro({
         Acertou 10 de 10? Ganha entrada grátis numa noite com Nome na Lista! 🤘
       </p>
       <p className="max-w-[17rem] text-xs text-muted">
-        10 perguntas de rock · 15 segundos cada · só conhecimento.
+        10 perguntas de rock · 18 segundos cada · só conhecimento.
       </p>
 
       <button
@@ -1142,7 +1142,7 @@ function TelaAviso({ carregando, onBora }: { carregando: boolean; onBora: () => 
       <div className="clay-tilt-r clay-glow-ambar rounded-2xl border-2 border-[#f2a93b] bg-[#17120e] p-6">
         <p className="font-display text-2xl text-[#f2a93b]">Atenção!</p>
         <p className="mt-2 text-lg font-semibold text-fog">
-          Você tem <span className="text-[#f2a93b]">15 segundos</span> por pergunta.
+          Você tem <span className="text-[#f2a93b]">18 segundos</span> por pergunta.
         </p>
         <p className="mt-1 text-base text-fog">
           Se sair da tela, <span className="font-bold text-[#d9452b]">perde a pergunta</span>.

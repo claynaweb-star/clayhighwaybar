@@ -173,8 +173,8 @@ export function registrarPartidaDoWa(wa: string, qids: number[]): void {
 }
 
 /**
- * Cria uma partida nova: 7 MÉDIAS + QTD_DIFICEIS (2) DIFÍCEIS + 1 PEGADINHA. As
- * 2 difíceis e a pegadinha ficam em posições sorteadas a partir da 3ª pergunta
+ * Cria uma partida nova: 8 MÉDIAS + QTD_DIFICEIS (1) DIFÍCIL + 1 PEGADINHA. A
+ * difícil e a pegadinha ficam em posições sorteadas a partir da 3ª pergunta
  * (índice PRIMEIRA_POSICAO_DIFICIL = 2), NUNCA uma colada na outra (sempre há
  * pelo menos 1 pergunta normal entre elas). `evitar` traz os IDs das últimas
  * partidas (aparelho + servidor): essas perguntas só voltam quando acabarem as
