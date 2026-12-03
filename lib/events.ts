@@ -1425,6 +1425,34 @@ export function getNextEvent(): ClayEvent | undefined {
   return sorted.find(isUpcoming) ?? sorted[0];
 }
 
+/** Show de HOJE (mesma data de referência, com o corte de 3h), se houver. */
+export function getTodayEvent(): ClayEvent | undefined {
+  const ref = referenceDateIso();
+  return getSortedEvents().find((e) => e.date === ref);
+}
+
+/** ISO (AAAA-MM-DD) do domingo que fecha o fim de semana da data de referência. */
+function endOfWeekendIso(): string {
+  const ref = new Date(`${referenceDateIso()}T00:00:00`);
+  const diaSemana = ref.getDay(); // 0=domingo ... 6=sábado
+  const ateDomingo = (7 - diaSemana) % 7; // domingo = 0
+  ref.setDate(ref.getDate() + ateDomingo);
+  const y = ref.getFullYear();
+  const m = String(ref.getMonth() + 1).padStart(2, "0");
+  const d = String(ref.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Shows DESTE fim de semana: de hoje (corte de 3h) até o domingo da semana
+ * atual, inclusive. Como a casa só abre de sexta a domingo, a janela até o
+ * domingo cobre naturalmente o fim de semana corrente.
+ */
+export function getWeekendEvents(): ClayEvent[] {
+  const fim = endOfWeekendIso();
+  return getUpcomingEvents().filter((e) => e.date <= fim);
+}
+
 /** Total de shows confirmados na agenda. */
 export function getConfirmedCount(): number {
   return events.length;

@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE, fullAddress, whatsappLink } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
-import { localBusinessSchema } from "@/lib/schema";
+import { faqSchema, localBusinessSchema } from "@/lib/schema";
 import { SocialLinks } from "@/components/SocialLinks";
+
+/** Perguntas frequentes da página (também viram schema FAQPage). */
+const BAR_FAQ = [
+  {
+    q: "Claymore Highway e Clay Highway Bar são o mesmo lugar?",
+    a: "Sim. Muita gente fala Claymore, mas o nome certo é Clay Highway Bar, o bar de rock da Linha Verde (BR-116), 17.253, no Capão Raso, em Curitiba.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Bar de rock em Curitiba · Clay Highway Bar",
@@ -22,6 +30,7 @@ export default function BarDeRockCuritibaPage() {
   return (
     <>
       <JsonLd data={localBusinessSchema()} />
+      <JsonLd data={faqSchema(BAR_FAQ)} />
 
       <section className="mx-auto max-w-3xl px-5 py-16">
         <p className="text-sm font-semibold tracking-widest text-accent">
@@ -155,6 +164,32 @@ export default function BarDeRockCuritibaPage() {
             </p>
             <SocialLinks className="mt-4" />
           </div>
+        </div>
+
+        {/* MAPA */}
+        <div className="mt-10 overflow-hidden rounded-2xl border border-border">
+          <iframe
+            src={SITE.mapsEmbedUrl}
+            title="Mapa do Clay Highway Bar em Curitiba"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-full min-h-[280px] w-full"
+          />
+        </div>
+
+        {/* PERGUNTAS FREQUENTES */}
+        <div className="mt-10">
+          <h2 className="font-display text-2xl text-white">
+            Perguntas frequentes
+          </h2>
+          <dl className="mt-4 space-y-4 text-fog">
+            {BAR_FAQ.map((f) => (
+              <div key={f.q}>
+                <dt className="font-semibold text-white">{f.q}</dt>
+                <dd className="mt-1">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3">

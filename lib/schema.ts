@@ -25,8 +25,15 @@ export function localBusinessSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "BarOrPub",
+    additionalType: "https://schema.org/MusicVenue",
     "@id": `${SITE.url}/#bar`,
     name: SITE.name,
+    alternateName: [
+      "Clay Highway",
+      "Clay Bar Curitiba",
+      "Claymore Highway",
+      "Claymore",
+    ],
     description: SITE.description,
     url: SITE.url,
     image: SITE.photos.map((p) => `${SITE.url}${p.src}`),
@@ -37,6 +44,11 @@ export function localBusinessSchema() {
     hasMenu: SITE.menuUrl,
     hasMap: SITE.googleMapsUrl,
     address: postalAddress(),
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: SITE.geo.lat,
+      longitude: SITE.geo.lng,
+    },
     openingHoursSpecification: openingHoursSpecification(),
     aggregateRating: {
       "@type": "AggregateRating",
@@ -49,6 +61,7 @@ export function localBusinessSchema() {
       SITE.social.instagram,
       SITE.social.facebook,
       SITE.social.tiktok,
+      SITE.googleMapsUrl,
     ],
     event: getUpcomingEvents().map((e) => eventSchema(e, { nested: true })),
   };
@@ -171,6 +184,20 @@ export function articleSchema(a: {
         url: `${SITE.url}/logo-clay-highway.webp`,
       },
     },
+  };
+}
+
+/** Schema.org ItemList (lista ordenada de itens, ex.: eventos listados numa página). */
+export function itemListSchema(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: it.url,
+      name: it.name,
+    })),
   };
 }
 
