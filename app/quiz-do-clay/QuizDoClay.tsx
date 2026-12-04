@@ -117,38 +117,61 @@ function registrarPartidaHoje(wa: string): number {
   }
 }
 
-// Anti-repetição no APARELHO: guarda os IDs das perguntas das últimas 5 partidas
-// (inclusive no modo teste) para não repetir enquanto houver perguntas novas.
+// Anti-repetição no APARELHO: guarda os IDs das perguntas recebidas nos últimos
+// 7 dias, com carimbo de tempo, para não repetir enquanto houver perguntas novas
+// do nível. Vale inclusive no modo teste.
 const RECENTES_KEY = "quiz_recentes";
-const MAX_PARTIDAS_RECENTES = 5;
+const RECENTES_DIAS = 7;
+const RECENTES_MAX_PARTIDAS = 60; // teto de segurança (não cresce sem limite)
 
-/** IDs das perguntas das últimas partidas guardadas neste aparelho (sem repetir). */
-function lerRecentesIds(): number[] {
+type PartidaRecente = { ts: number; ids: number[] };
+
+/** Partidas recentes (últimos 7 dias) guardadas neste aparelho. */
+function lerPartidasRecentes(): PartidaRecente[] {
   try {
     const raw = localStorage.getItem(RECENTES_KEY);
     if (!raw) return [];
-    const arr = JSON.parse(raw);
-    if (!Array.isArray(arr)) return [];
-    const flat = arr.flat().filter((n: unknown) => Number.isInteger(n));
-    return [...new Set(flat as number[])];
+    const p = JSON.parse(raw);
+    if (!Array.isArray(p)) return [];
+    const corte = Date.now() - RECENTES_DIAS * 24 * 60 * 60 * 1000;
+    const out: PartidaRecente[] = [];
+    for (const e of p) {
+      if (Array.isArray(e)) {
+        // Formato antigo (lista de ids, sem carimbo): considera recente.
+        out.push({
+          ts: Date.now(),
+          ids: e.filter((n: unknown) => Number.isInteger(n)) as number[],
+        });
+      } else if (e && typeof e === "object" && Array.isArray(e.ids)) {
+        const ts = typeof e.ts === "number" ? e.ts : 0;
+        if (ts >= corte) {
+          out.push({
+            ts,
+            ids: (e.ids as unknown[]).filter((n) => Number.isInteger(n)) as number[],
+          });
+        }
+      }
+    }
+    return out;
   } catch {
     return [];
   }
 }
 
-/** Guarda os IDs de uma partida recém-jogada (mantém só as 5 últimas partidas). */
+/** IDs das perguntas recebidas neste aparelho nos últimos 7 dias (sem repetir). */
+function lerRecentesIds(): number[] {
+  const todas = lerPartidasRecentes().flatMap((e) => e.ids);
+  return [...new Set(todas.filter((n) => Number.isInteger(n) && n > 0))];
+}
+
+/** Guarda os IDs de uma partida recém-jogada (janela de 7 dias). */
 function salvarPartidaRecente(ids: number[]): void {
   try {
     const limpos = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
     if (limpos.length === 0) return;
-    const raw = localStorage.getItem(RECENTES_KEY);
-    let arr: number[][] = [];
-    if (raw) {
-      const p = JSON.parse(raw);
-      if (Array.isArray(p)) arr = p;
-    }
-    arr.push(limpos);
-    while (arr.length > MAX_PARTIDAS_RECENTES) arr.shift();
+    const arr = lerPartidasRecentes();
+    arr.push({ ts: Date.now(), ids: limpos });
+    while (arr.length > RECENTES_MAX_PARTIDAS) arr.shift();
     localStorage.setItem(RECENTES_KEY, JSON.stringify(arr));
   } catch {
     /* sem localStorage: segue sem anti-repetição no aparelho */
