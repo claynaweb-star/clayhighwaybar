@@ -254,12 +254,21 @@ function tokenRetomadaDaUrl(): string {
  * Share com arquivo e não abre os Stories. A saída é abrir no navegador de
  * verdade (Safari/Chrome). `android` libera o atalho "Abrir no Chrome".
  */
-function navegadorInterno(): { interno: boolean; android: boolean } {
-  if (typeof navigator === "undefined") return { interno: false, android: false };
+function navegadorInterno(): {
+  interno: boolean;
+  android: boolean;
+  ios: boolean;
+} {
+  if (typeof navigator === "undefined")
+    return { interno: false, android: false, ios: false };
   const ua = navigator.userAgent || "";
   const interno = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|WhatsApp|Line\//i.test(ua);
   const android = /Android/i.test(ua);
-  return { interno, android };
+  // iPhone/iPad (inclui iPad que se anuncia como "Macintosh" com toque).
+  const ios =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/i.test(ua) && typeof document !== "undefined" && "ontouchend" in document);
+  return { interno, android, ios };
 }
 
 /** Ao focar um campo, rola a tela para ele ficar visível acima do teclado. */
@@ -1709,30 +1718,18 @@ function TelaResultado({
   podeTentarDeNovo: boolean;
   chancesRestantes: number;
 }) {
-  const [dica, setDica] = useState("");
-  const [compartilhando, setCompartilhando] = useState(false);
-  // Navegador interno (Instagram/Facebook/WhatsApp): mostra o passo a passo para
-  // abrir no navegador; no Android, também o atalho "Abrir no Chrome".
-  const [abrirNoNavegador, setAbrirNoNavegador] = useState(false);
-  const [androidInApp, setAndroidInApp] = useState(false);
-  const [copiado, setCopiado] = useState(false);
   const fonteDisplayRef = useRef<HTMLSpanElement>(null);
+  // Card do Stories: gerado assim que a tela aparece e guardado pronto, para o
+  // navigator.share poder ser a PRIMEIRA ação no toque (senão o celular perde a
+  // permissão do gesto e não abre o Instagram).
+  const [storyFile, setStoryFile] = useState<File | null>(null);
+  const [storyUrl, setStoryUrl] = useState<string>("");
+  const [suportaShare, setSuportaShare] = useState<boolean | null>(null);
+  const [iosSteps, setIosSteps] = useState(false);
 
   const ganhou = final.faixa === "lenda";
   const pose: Pose = ganhou ? "comemorando" : "nao_foi";
   const titulo = ganhou ? "Você é lenda!" : "Não foi dessa vez!";
-
-  // Copia o código do prêmio (ex.: QUIZ-7K3P) para apresentar na portaria.
-  const copiarCodigo = useCallback(async () => {
-    if (!final.codigo) return;
-    try {
-      await navigator.clipboard?.writeText(final.codigo);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2200);
-    } catch {
-      /* clipboard bloqueado: o código fica visível para digitar à mão */
-    }
-  }, [final.codigo]);
 
   // Noites do Nome na Lista onde o prêmio vale (dentro dos 30 dias). Usa as datas
   // do prêmio (servidor) e pega a arte na lista de datas abertas quando existe.
@@ -1742,112 +1739,112 @@ function TelaResultado({
     banner: datas.find((d) => d.data === p.data)?.banner ?? "",
   }));
 
-  const compartilhar = useCallback(async () => {
-    setCompartilhando(true);
-    setDica("");
-    setAbrirNoNavegador(false);
-    // Texto de divulgação (com o link). No 10/10 marca @clayhighway, que é o que
-    // valida o prêmio na portaria.
-    const textoShare = ganhou
-      ? `Ganhei entrada free no Clay! 🏆 @clayhighway Jogue também: ${GAME_URL}`
-      : `Duvido você acertar 10 de 10! Jogue: ${GAME_URL}`;
-    // Aviso depois de copiar: no 10/10 pede para colar e marcar @clayhighway.
-    const avisoCopiado = ganhou
-      ? "Texto copiado! No Stories, cole e marque @clayhighway."
-      : "Link do jogo copiado! 🤘";
-    // O texto vai SEMPRE para a área de transferência (serve em qualquer caminho).
-    let linkCopiado = false;
-    try {
-      await navigator.clipboard?.writeText(textoShare);
-      linkCopiado = true;
-    } catch {
-      /* clipboard pode estar bloqueado */
-    }
-
-    // Dentro do Instagram/Facebook/WhatsApp o compartilhamento é bloqueado e não
-    // há como postar no Stories: orienta a abrir no navegador de verdade.
-    const { interno, android } = navegadorInterno();
-    if (interno) {
-      // Carimba ?retomar=<token> na URL atual: assim, ao "Abrir no navegador"
-      // (que abre a URL de agora), a tela final volta uma vez só lá fora.
-      if (retomarToken) {
-        try {
-          window.history.replaceState(
-            null,
-            "",
-            `${window.location.pathname}?retomar=${retomarToken}`,
-          );
-        } catch {
-          /* ignora */
-        }
-      }
-      setAndroidInApp(android);
-      setAbrirNoNavegador(true);
-      setDica(linkCopiado ? avisoCopiado : "");
-      setCompartilhando(false);
-      return;
-    }
-
-    const dicaLink = ganhou
-      ? avisoCopiado
-      : linkCopiado
-        ? "Link copiado! No story, toque no ícone de figurinha, escolha LINK e cole."
-        : "No story, toque no ícone de figurinha, escolha LINK e cole clayhighwaybar.com.br/quiz.";
-    try {
-      const blob = await gerarStory(final, pose, fonteDisplayRef.current);
-      if (!blob) throw new Error("sem imagem");
-      const file = new File([blob], "quiz-do-clay.png", { type: "image/png" });
-      const nav = navigator as Navigator & {
-        canShare?: (d: ShareData) => boolean;
-        share?: (d: ShareData) => Promise<void>;
-      };
-      if (nav.canShare && nav.canShare({ files: [file] }) && nav.share) {
-        try {
-          await nav.share({ files: [file], title: "Quiz do Clay", text: textoShare });
-        } catch (e) {
-          if ((e as Error)?.name === "AbortError") return;
-          throw e;
-        }
-        setDica(dicaLink);
-      } else {
-        // Sem Web Share com arquivo: último recurso — salva a imagem e explica.
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "quiz-do-clay.png";
-        a.click();
-        URL.revokeObjectURL(url);
-        setDica(`Imagem salva na galeria! Abra os Stories e escolha ela. ${dicaLink}`);
-      }
-    } catch {
-      setDica(
-        linkCopiado
-          ? ganhou
-            ? "Não rolou gerar a imagem agora, mas o texto já está copiado — cole no seu Stories e marque @clayhighway."
-            : "Não rolou gerar a imagem agora, mas o link do jogo já está copiado — cole no seu story."
-          : "Não rolou agora. Tenta de novo?",
-      );
-    } finally {
-      setCompartilhando(false);
-    }
-  }, [final, pose, retomarToken, ganhou]);
-
   // Link do Chrome (Android) carrega o token de retomada, para a tela final
-  // reaparecer uma vez só ao abrir fora do app.
+  // reaparecer uma vez só ao abrir fora do app, com o botão do Stories funcionando.
   const intentChrome = `intent://clayhighwaybar.com.br/quiz${
     retomarToken ? `?retomar=${retomarToken}` : ""
   }#Intent;scheme=https;package=com.android.chrome;end`;
+
+  // Gera o card do Stories assim que a tela de resultado aparece e guarda o File
+  // pronto (e uma URL para exibir no iPhone). Nada de gerar depois do toque.
+  useEffect(() => {
+    let vivo = true;
+    let url = "";
+    (async () => {
+      const blob = await gerarStory(final, pose, fonteDisplayRef.current);
+      if (!blob || !vivo) return;
+      url = URL.createObjectURL(blob);
+      setStoryFile(new File([blob], "quiz-do-clay.png", { type: "image/png" }));
+      setStoryUrl(url);
+    })();
+    return () => {
+      vivo = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [final, pose]);
+
+  // Quando o card fica pronto, descobre se dá para compartilhar o arquivo
+  // (celular) ou se é computador (cai no "Baixar imagem"). App interno conta como
+  // suportado (tem caminho próprio).
+  useEffect(() => {
+    if (!storyFile) return;
+    const nav = navigator as Navigator & {
+      share?: (d: ShareData) => Promise<void>;
+      canShare?: (d: ShareData) => boolean;
+    };
+    const { interno } = navegadorInterno();
+    const temShareArquivo =
+      typeof nav.share === "function" &&
+      typeof nav.canShare === "function" &&
+      nav.canShare({ files: [storyFile] });
+    setSuportaShare(interno || temShareArquivo);
+  }, [storyFile]);
+
+  // Baixa a imagem do card (plano B: computador ou navegador sem compartilhar).
+  const baixarImagem = useCallback(() => {
+    if (!storyUrl) return;
+    const a = document.createElement("a");
+    a.href = storyUrl;
+    a.download = "quiz-do-clay.png";
+    a.click();
+  }, [storyUrl]);
+
+  // 1 toque: posta no Stories. navigator.share é a PRIMEIRA ação, sem await antes
+  // e sem text/title/url (o Instagram ignora texto e, com ele, alguns celulares
+  // nem mostram o Instagram na lista). O @clayhighway já vem escrito na imagem.
+  const postarStories = useCallback(() => {
+    const { interno, android } = navegadorInterno();
+    if (interno) {
+      if (android) {
+        if (retomarToken) {
+          try {
+            window.history.replaceState(
+              null,
+              "",
+              `${window.location.pathname}?retomar=${retomarToken}`,
+            );
+          } catch {
+            /* ignora */
+          }
+        }
+        window.location.href = intentChrome;
+        return;
+      }
+      // iPhone dentro do app: mostra o card em tela cheia com os 3 passos.
+      setIosSteps(true);
+      return;
+    }
+    const nav = navigator as Navigator & {
+      share?: (d: ShareData) => Promise<void>;
+      canShare?: (d: ShareData) => boolean;
+    };
+    if (
+      storyFile &&
+      typeof nav.share === "function" &&
+      typeof nav.canShare === "function" &&
+      nav.canShare({ files: [storyFile] })
+    ) {
+      nav.share({ files: [storyFile] }).catch(() => {
+        /* a pessoa cancelou: silêncio, sem erro */
+      });
+      return;
+    }
+    // Computador / sem suporte: baixa a imagem.
+    baixarImagem();
+  }, [storyFile, retomarToken, intentChrome, baixarImagem]);
 
   const desafiar = () =>
     desafiarAmigo(
       `Fiz ${final.pontos} pontos no Quiz do Clay! 🤘 Duvido você acertar 10 de 10 e ganhar entrada grátis: ${GAME_URL}`,
     );
 
-  // Botão "📸 Postar no Stories" (destaque laranja) — isolado para a vitória.
+  const ehDownload = suportaShare === false; // computador / sem compartilhar arquivo
+
+  // Botão principal: postar no Stories em 1 toque (ou baixar, no computador).
   const botaoStories = (
     <button
-      onClick={compartilhar}
-      disabled={compartilhando}
+      onClick={ehDownload ? baixarImagem : postarStories}
+      disabled={!storyFile}
       className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] text-[15px] font-extrabold transition-transform active:scale-95 disabled:opacity-60"
       style={{
         background: "linear-gradient(180deg,#f2a93b,#e8892b)",
@@ -1855,7 +1852,11 @@ function TelaResultado({
         boxShadow: "0 0 20px rgba(242,169,59,.4)",
       }}
     >
-      {compartilhando ? "Gerando…" : "📸 Postar no Stories"}
+      {!storyFile
+        ? "Preparando imagem…"
+        : ehDownload
+          ? "⬇️ Baixar imagem"
+          : "📸 Postar no meu Stories"}
     </button>
   );
 
@@ -1870,56 +1871,96 @@ function TelaResultado({
     </button>
   );
 
-  const botoes = (
-    // Lado a lado só quando cabe (>= 380px); abaixo disso, um embaixo do outro.
-    <div className="flex w-full flex-col gap-2.5 min-[380px]:flex-row">
-      <span className="w-full min-[380px]:flex-1">{botaoStories}</span>
-      <span className="w-full min-[380px]:flex-1">{botaoDesafiar}</span>
+  // Baixar imagem (secundário) — some no modo download, onde já é o principal.
+  const botaoBaixar = !ehDownload && (
+    <button
+      onClick={baixarImagem}
+      disabled={!storyFile}
+      className="flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] text-sm font-extrabold text-[#F6EFE6] transition-transform active:scale-95 disabled:opacity-60"
+      style={{ background: "rgba(23,18,14,.9)", border: "1.5px solid #E8892B" }}
+    >
+      ⬇️ Baixar imagem
+    </button>
+  );
+
+  // Texto de ajuda curto (sem copiar/colar).
+  const ajudaStories = (
+    <p className="max-w-xs text-xs text-[#A99C8C]">
+      {ehDownload
+        ? "Abra o Instagram no celular e poste esta imagem no seu Stories."
+        : "O @clayhighway já vem escrito na imagem. Não precisa fazer mais nada."}
+    </p>
+  );
+
+  // iPhone dentro do app (Instagram/Facebook/WhatsApp): card em tela cheia + 3 passos.
+  const overlayIosSteps = iosSteps && (
+    <div className="fixed inset-0 z-[60] flex flex-col items-center gap-3 overflow-y-auto bg-[#0b0b0c]/97 px-5 py-6 text-center">
+      <button
+        onClick={() => setIosSteps(false)}
+        aria-label="Fechar"
+        className="self-end rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-[#A99C8C]"
+      >
+        Fechar ✕
+      </button>
+      {storyUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={storyUrl}
+          alt="Card do resultado do Quiz do Clay para postar no Stories"
+          className="max-h-[48vh] w-auto rounded-xl border border-[#f2a93b]/40"
+        />
+      )}
+      <ol className="w-full max-w-xs space-y-2.5 text-left text-[14px] text-[#F6EFE6]">
+        <li className="flex items-start gap-2">
+          <span aria-hidden>📥</span>
+          <span>Segure o dedo na imagem e toque em Salvar.</span>
+        </li>
+        <li>
+          <a
+            href="instagram://story-camera"
+            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] text-[15px] font-extrabold transition-transform active:scale-95"
+            style={{ background: "linear-gradient(180deg,#f2a93b,#e8892b)", color: "#140f0b" }}
+          >
+            📸 ABRIR MEUS STORIES
+          </a>
+        </li>
+        <li className="flex items-start gap-2">
+          <span aria-hidden>⬆️</span>
+          <span>Arraste para cima e escolha a foto que você salvou.</span>
+        </li>
+      </ol>
     </div>
   );
 
-  // Dica + painel "abrir no navegador" (mostrado depois de tocar em compartilhar).
-  const painelDica = (
-    <>
-      {dica && <p className="max-w-full text-sm text-accent">{dica}</p>}
-      {/* Navegador interno (Instagram/Facebook/WhatsApp): passo a passo p/ Stories. */}
-      {abrirNoNavegador && (
-        <div className="w-full max-w-sm rounded-2xl border border-[#f2a93b]/50 bg-[#17120e] p-3 text-left text-[13px] text-[#F6EFE6]">
-          <p className="font-bold text-[#f2a93b]">Pra postar no Stories, abra no navegador</p>
-          <p className="mt-1 text-[#A99C8C]">
-            Toque nos <b className="text-fog">3 pontinhos (⋮)</b> lá em cima e em{" "}
-            <b className="text-fog">“Abrir no navegador”</b>. O texto do jogo já está copiado.
-          </p>
-          {androidInApp && (
-            <a
-              href={intentChrome}
-              className="mt-2.5 flex w-full items-center justify-center rounded-[12px] px-4 py-2.5 font-extrabold text-[#140f0b] transition-transform active:scale-95"
-              style={{ background: "linear-gradient(180deg,#f2a93b,#e8892b)" }}
-            >
-              Abrir no Chrome
-            </a>
-          )}
-        </div>
-      )}
-    </>
+  const botoes = (
+    <div className="flex w-full flex-col items-center gap-2.5">
+      {botaoStories}
+      <div className="flex w-full flex-col gap-2.5 min-[380px]:flex-row">
+        {botaoBaixar && (
+          <span className="w-full min-[380px]:flex-1">{botaoBaixar}</span>
+        )}
+        <span className="w-full min-[380px]:flex-1">{botaoDesafiar}</span>
+      </div>
+      {ajudaStories}
+    </div>
   );
 
-  // "Não foi dessa vez": os dois botões juntos + a dica.
+  // "Não foi dessa vez": botões + ajuda + overlay do iPhone.
   const compartilharUI = (
     <>
       {botoes}
-      {painelDica}
+      {overlayIosSteps}
     </>
   );
 
   // Caixa laranja com a regra de validação do prêmio pelo Stories (só na vitória).
   const caixaValidacao = (
     <div className="w-full rounded-2xl border-2 border-[#e8892b] bg-[#17120e] p-3 text-left text-[13px] leading-snug text-[#F6EFE6]">
-      <p className="font-extrabold text-[#f2a93b]">📸 PARA VALIDAR SEU PRÊMIO:</p>
+      <p className="font-extrabold text-[#f2a93b]">📸 PARA LIBERAR SUA ENTRADA GRÁTIS:</p>
       <p className="mt-1 text-[#D8CBBD]">
-        poste o resultado no seu Stories marcando <b className="text-fog">@clayhighway</b>. Na
-        portaria, mostre o Stories (ou ele no Arquivo do Instagram), documento com foto e o celular
-        cadastrado.
+        Poste no Stories e mostre na portaria para liberar sua entrada grátis! O card já vem com{" "}
+        <b className="text-fog">@clayhighway</b>. Na portaria, mostre o Stories (ou ele no Arquivo
+        do Instagram), documento com foto e o celular cadastrado.
       </p>
     </div>
   );
@@ -1984,8 +2025,14 @@ function TelaResultado({
 
         {/* 4. BOTÕES: "Postar no Stories" em destaque, logo abaixo da caixa. */}
         {botaoStories}
-        {botaoDesafiar}
-        {painelDica}
+        {ajudaStories}
+        <div className="flex w-full flex-col gap-2.5 min-[380px]:flex-row">
+          {botaoBaixar && (
+            <span className="w-full min-[380px]:flex-1">{botaoBaixar}</span>
+          )}
+          <span className="w-full min-[380px]:flex-1">{botaoDesafiar}</span>
+        </div>
+        {overlayIosSteps}
 
         <p className="text-[13px] text-[#A99C8C]">
           Você fez <b className="text-[#F2A93B]">{final.acertos}/10</b> ·{" "}
@@ -2016,22 +2063,13 @@ function TelaResultado({
             • Na portaria, apresente documento com foto e o celular cadastrado.
           </p>
           {final.codigo ? (
-            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-accent/50 bg-[#120d0a] px-3 py-2">
-              <div className="min-w-0">
-                <span className="block text-[10px] font-semibold uppercase tracking-wide text-accent">
-                  Código do prêmio
-                </span>
-                <span className="font-display text-2xl leading-none tracking-widest text-fog">
-                  {final.codigo}
-                </span>
-              </div>
-              <button
-                onClick={copiarCodigo}
-                className="shrink-0 rounded-[10px] px-3 py-2 text-xs font-extrabold text-[#140f0b] transition-transform active:scale-95"
-                style={{ background: "linear-gradient(180deg,#f2a93b,#e8892b)" }}
-              >
-                {copiado ? "Copiado! ✓" : "Copiar código"}
-              </button>
+            <div className="mt-2.5 rounded-xl border border-accent/50 bg-[#120d0a] px-3 py-2">
+              <span className="block text-[10px] font-semibold uppercase tracking-wide text-accent">
+                Código do prêmio
+              </span>
+              <span className="font-display text-2xl leading-none tracking-widest text-fog">
+                {final.codigo}
+              </span>
             </div>
           ) : null}
           {final.codigo && final.validadeCodigo ? (
