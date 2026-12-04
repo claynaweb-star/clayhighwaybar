@@ -1,34 +1,24 @@
-Créditos e licenças dos sons do Quiz do Clay
-============================================
+Sons do Quiz do Clay
+====================
 
-Status atual: os efeitos de ACERTO e ERRO estão SINTETIZADOS na Web Audio API
-(sem arquivo), porque não foi possível baixar arquivos externos neste ambiente.
-Para usar sons gravados, basta colocar os arquivos abaixo em public/sons/ que o
-quiz passa a tocá-los no lugar do sintetizado (a 60%), sem precisar de deploy de
-código.
+ACERTO: moedinha de videogame (duas notas rápidas subindo), ~0,3 s.
+        SINTETIZADA na Web Audio API, sem arquivo. Volume 60%.
 
-Arquivos esperados (mp3 leve, menos de 80 KB cada):
+ERRO / tempo esgotado: miado de gato curto.
+        Toca o arquivo public/sons/erro-miado.mp3 quando existir; senão,
+        SINTETIZADO na Web Audio API. Volume 60%.
 
-- erro-miado.mp3          Miado de gato curto (toca no erro / tempo esgotado).
-                          Hoje: SINTETIZADO (oscilador com formante e vibrato).
+Arquivo opcional (mp3 leve, menos de 80 KB):
+- erro-miado.mp3   Miado de gato curto. Hoje: SINTETIZADO (sem arquivo).
+                   fonte ___________  licença ___________
 
-- acerto-bateria.mp3      Virada curta de bateria / batida de prato (toca no acerto).
-                          Hoje: SINTETIZADO (bumbo + caixa + prato).
+Jingles (arquivos reais no projeto, volume 70%, exceto o de início a 50%):
+- jingleclay2.mp3  Início da partida (toca no COMEÇAR, fade de 2 s na 1ª pergunta).
+- jingleclay.mp3   Vitória 10/10.
+- jingleclay1.mp3  Sorteado na derrota.
+- jingleclay2.mp3  Sorteado na derrota.
+- jingleclay3.mp3  Sorteado na derrota.
 
-- acerto-aplausos-yeah.mp3  Aplausos curtos + "Yeah!" de plateia (toca junto com a
-                            bateria no acerto, total até 2s).
-                            Hoje: SINTETIZADO (aplausos; sem o "Yeah!" falado).
-
-Jingles do fim da partida (arquivos reais, já no projeto):
-- jingleclay.mp3    Vitória 10/10 (70%).
-- jingleclay1.mp3   Sorteado na derrota (70%).
-- jingleclay2.mp3   Sorteado na derrota (70%).
-- jingleclay3.mp3   Sorteado na derrota (70%).
-
-Ao adicionar os sons gravados, use licença livre para uso comercial SEM
+Ao usar sons gravados, prefira licença livre para uso comercial SEM
 necessidade de atribuição (ex.: Mixkit Free Sound Effects ou Pixabay Sound
-Effects) e anote aqui a origem e a licença de cada arquivo:
-
-- erro-miado.mp3:          fonte ___________  licença ___________
-- acerto-bateria.mp3:      fonte ___________  licença ___________
-- acerto-aplausos-yeah.mp3: fonte ___________  licença ___________
+Effects) e anote aqui a origem e a licença.

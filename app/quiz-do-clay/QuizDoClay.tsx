@@ -563,6 +563,8 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
       setPergunta(q);
       setCarregando(false);
       setTela("pergunta");
+      // 1ª pergunta na tela: abaixa o jingle de abertura devagar (idempotente).
+      somRef.current?.pararJingleInicioFade();
     } catch {
       setCarregando(false);
       setErroRede(true);
@@ -840,6 +842,7 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
   // No 1º gesto (COMEÇAR) o celular libera o áudio.
   const comecar = useCallback(() => {
     somRef.current?.destravar();
+    somRef.current?.tocarJingleInicio(); // jingle de abertura (fade ao abrir a 1ª pergunta)
     setTela("cadastro");
   }, []);
 
