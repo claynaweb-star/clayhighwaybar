@@ -36,9 +36,11 @@ export function generateStaticParams() {
 function shortEventTitle(event: ClayEvent): string {
   const suffix = ` ${formatEventDate(event.date).dayMonth} em Curitiba | Clay`;
   const maxName = 60 - suffix.length;
-  // Remove um "em Curitiba" final do nome para não duplicar no título.
+  // Remove um "em Curitiba" final e um ano solto no fim (ex.: "2026") do nome,
+  // para o título não ficar com "2026 06/12" nem duplicar "em Curitiba".
   let name = event.title
     .replace(/\s+em\s+Curitiba\b.*$/iu, "")
+    .replace(/\s+(?:19|20)\d{2}$/u, "")
     .replace(/[\s,:;+&·-]+$/u, "")
     .trim();
   if (name.length > maxName) {

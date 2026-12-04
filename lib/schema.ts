@@ -188,11 +188,9 @@ export function eventSchema(
           })),
         }
       : {}),
-    organizer: {
-      "@type": "Organization",
-      name: SITE.name,
-      url: SITE.url,
-    },
+    organizer: event.organizer
+      ? { "@type": "Organization", name: event.organizer }
+      : { "@type": "Organization", name: SITE.name, url: SITE.url },
     offers: offer,
     url: `${SITE.url}/evento/${event.id}`,
   };

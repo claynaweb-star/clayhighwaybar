@@ -151,6 +151,8 @@ export type ClayEvent = {
    * quando presente; o término fica no mesmo dia da data do evento.
    */
   horaFim?: string;
+  /** Organizador do evento no schema (quando não é o próprio Clay). */
+  organizer?: string;
   soldOut?: boolean;
   lineup: Artist[];
   venue: {
@@ -207,6 +209,29 @@ export const events: ClayEvent[] = [
     venue: CLAY_HIGHWAY,
     description:
       "A maior celebração gamer de Curitiba está de volta para a sua sexta edição! Depois de cinco edições seguidas com ingressos esgotados, o CWB Game Festival retorna ainda maior e mais épico, com um dia inteiro de experiências:\n- Painéis e bate-papos com convidados especiais\n- Mesas de RPG para todos os estilos de jogadores\n- Torneios presenciais com energia de arena\n- Dois shows musicais exclusivos\n- Criadores de conteúdo interagindo com o público\n- Área Indie com novos talentos e jogos autorais\n- Expositores locais com produtos e novidades\n- Concurso Cosplay e Cosplay Meme, ambos com premiação em dinheiro\nO encontro oficial da comunidade gamer curitibana. Os ingressos são limitados e todas as edições anteriores esgotaram rápido!",
+  },
+  {
+    id: "rock-vs-polio-festival-06-12",
+    title: "Rock vs Pólio Festival 2026",
+    seoDescription:
+      "Rock com propósito! Rock vs Pólio Festival no Clay Highway Bar, domingo 06/12, com rock nacional, baterias universitárias e Square Grid. Renda para vacinas contra a pólio.",
+    date: "2026-12-06",
+    time: "17:00",
+    ocultarHorario: true,
+    horaFim: "23:45",
+    genre: "Festival beneficente / Rock",
+    price: "R$ 35",
+    banner: "/rock-vs-polio-festival-clay-highway-bar-06-12.jfif",
+    bannerAlt:
+      "Rock vs Pólio Festival 2026 no Clay Highway Bar, festival beneficente de rock em Curitiba no dia 06/12",
+    plataforma: "Sympla",
+    linkIngresso:
+      "https://www.sympla.com.br/evento/rock-vs-polio-festival-2026/3629602",
+    organizer: "Rotaract Club de Curitiba Oeste",
+    lineup: [{ name: "Square Grid" }],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Rock com propósito! No domingo, 06/12, o Clay Highway Bar recebe o Rock vs Pólio Festival, realizado pelo Rotaract Club de Curitiba Oeste em parceria com o Rotary International. Tem rock nacional para cantar junto, as baterias universitárias C7 e Saúde UFPR e show de encerramento com a banda Square Grid. Toda a renda dos ingressos vai para o Fundo Pólio Plus, que compra vacinas contra a poliomielite, e cada doação é triplicada pela Fundação Bill & Melinda Gates. Ingressos pela Sympla.",
   },
   {
     id: "fever-night-abba-bee-gees",
