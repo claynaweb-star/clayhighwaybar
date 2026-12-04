@@ -21,6 +21,7 @@ import crypto from "node:crypto";
 import { PERGUNTAS, type Pergunta } from "@/lib/quiz-perguntas";
 import {
   PERGUNTAS_POR_PARTIDA,
+  QTD_FACEIS,
   QTD_DIFICEIS,
   PRIMEIRA_POSICAO_DIFICIL,
   PONTOS_ACERTO,
@@ -173,12 +174,13 @@ export function registrarPartidaDoWa(wa: string, qids: number[]): void {
 }
 
 /**
- * Cria uma partida nova: 8 MÉDIAS + QTD_DIFICEIS (1) DIFÍCIL + 1 PEGADINHA. A
- * difícil e a pegadinha ficam em posições sorteadas a partir da 3ª pergunta
- * (índice PRIMEIRA_POSICAO_DIFICIL = 2), NUNCA uma colada na outra (sempre há
- * pelo menos 1 pergunta normal entre elas). `evitar` traz os IDs das últimas
- * partidas (aparelho + servidor): essas perguntas só voltam quando acabarem as
- * novas. Nenhuma pergunta repete na partida, e no máximo 1 banda por partida.
+ * Cria uma partida nova com a mistura QTD_FACEIS (5) FÁCEIS + QTD_MEDIAS (4)
+ * MÉDIAS + QTD_DIFICEIS (1) DIFÍCIL. A difícil cai numa posição sorteada a
+ * partir da 3ª pergunta (índice PRIMEIRA_POSICAO_DIFICIL = 2). Só entram
+ * perguntas ativas (ativa !== false), então as de ano/data ficam de fora.
+ * `evitar` traz os IDs das últimas partidas (aparelho + servidor): essas
+ * perguntas só voltam quando acabarem as novas. Nenhuma pergunta repete na
+ * partida, e no máximo 1 banda por partida.
  */
 export function novaPartida(
   wa: string,
@@ -188,42 +190,47 @@ export function novaPartida(
   evitar: number[] = [],
 ): EstadoPartida {
   const excluir = new Set(evitar);
-  // Pools por grupo: as perguntas "frescas" (fora do evitar) vêm PRIMEIRO; as já
-  // vistas ficam no fim, como reserva — só repete se as novas acabarem.
+  // Pools por grupo (só ATIVAS): as perguntas "frescas" (fora do evitar) vêm
+  // PRIMEIRO; as já vistas ficam no fim, como reserva — só repete se acabarem.
   const poolDe = (filtro: (p: Pergunta) => boolean): number[] => {
-    const grupo = PERGUNTAS.filter(filtro);
+    const grupo = PERGUNTAS.filter((p) => p.ativa !== false && filtro(p));
     const frescos = embaralhar(grupo.filter((p) => !excluir.has(p.id)).map((p) => p.id));
     const vistos = embaralhar(grupo.filter((p) => excluir.has(p.id)).map((p) => p.id));
     return [...frescos, ...vistos];
   };
-  const pegadinhas = poolDe((p) => p.tema === "pegadinha");
+  const faceis = poolDe((p) => p.nivel === "facil");
   const medios = poolDe((p) => p.nivel === "medio" && p.tema !== "pegadinha");
   const dificeis = poolDe((p) => p.nivel === "dificil");
+  // Reserva geral (qualquer pergunta ativa), para nunca faltar pergunta.
+  const todos = poolDe(() => true);
 
-  // Posições das "especiais" (2 difíceis + 1 pegadinha): 3 posições entre a 3ª e
-  // a 10ª pergunta (índices 2..9), nunca coladas. Técnica: escolhe N de 6 e soma
-  // deslocamentos 0,1,2,... — isso garante distância >= 2 entre elas.
-  const quantasDificeis = Math.min(QTD_DIFICEIS, dificeis.length);
-  const temPegadinha = pegadinhas.length > 0;
-  const qtdEspeciais = quantasDificeis + (temPegadinha ? 1 : 0);
-  const base = embaralhar([0, 1, 2, 3, 4, 5])
-    .slice(0, qtdEspeciais)
-    .sort((a, b) => a - b);
-  const posEspeciais = embaralhar(
-    base.map((b, i) => b + i + PRIMEIRA_POSICAO_DIFICIL),
+  // A difícil cai numa posição sorteada entre a 3ª e a 10ª (índices 2..9).
+  const quantasDificeis = Math.min(QTD_DIFICEIS, PERGUNTAS_POR_PARTIDA);
+  const posPossiveis = embaralhar(
+    Array.from(
+      { length: PERGUNTAS_POR_PARTIDA - PRIMEIRA_POSICAO_DIFICIL },
+      (_, i) => i + PRIMEIRA_POSICAO_DIFICIL,
+    ),
   );
-  const posDificil = new Set(posEspeciais.slice(0, quantasDificeis));
-  const posPegadinha = temPegadinha ? posEspeciais[quantasDificeis] : -1;
+  const posDificil = new Set(posPossiveis.slice(0, quantasDificeis));
   const dificeisIdx = [...posDificil].sort((a, b) => a - b);
 
+  // Níveis das posições não-difíceis: QTD_FACEIS fáceis + o resto médias.
+  const naoDificeis = PERGUNTAS_POR_PARTIDA - quantasDificeis;
+  const qtdFaceis = Math.min(QTD_FACEIS, naoDificeis);
+  const niveisResto = embaralhar([
+    ...Array<"facil" | "medio">(qtdFaceis).fill("facil"),
+    ...Array<"facil" | "medio">(naoDificeis - qtdFaceis).fill("medio"),
+  ]);
+
   // Trava de BANDA: no máximo 1 pergunta da mesma banda por partida. Perguntas
-  // sem `banda` (eventos, curiosidades gerais, pegadinhas) ficam fora da trava.
+  // sem `banda` (eventos, curiosidades gerais) ficam fora da trava.
   const bandaDe = new Map(
     PERGUNTAS.filter((p) => p.banda).map((p) => [p.id, p.banda as string]),
   );
   const bandasUsadas = new Set<string>();
   const consumido = new Set<number>();
-  const escolher = (pool: number[]): number => {
+  const tentarPool = (pool: number[]): number | null => {
     // 1ª escolha: um id de banda ainda não usada nesta partida.
     for (const id of pool) {
       if (consumido.has(id)) continue;
@@ -242,17 +249,20 @@ export function novaPartida(
       if (b) bandasUsadas.add(b);
       return id;
     }
-    return pool[0];
+    return null;
   };
+  // Escolhe do pool do nível; se ele esgotar, cai na reserva geral (ativas).
+  const escolher = (pool: number[]): number =>
+    tentarPool(pool) ?? tentarPool(todos) ?? pool[0] ?? todos[0];
 
   const qids: number[] = [];
+  let ri = 0;
   for (let pos = 0; pos < PERGUNTAS_POR_PARTIDA; pos++) {
-    if (pos === posPegadinha) {
-      qids.push(escolher(pegadinhas));
-    } else if (posDificil.has(pos)) {
+    if (posDificil.has(pos)) {
       qids.push(escolher(dificeis));
     } else {
-      qids.push(escolher(medios));
+      const nivel = niveisResto[ri++];
+      qids.push(escolher(nivel === "facil" ? faceis : medios));
     }
   }
   return {

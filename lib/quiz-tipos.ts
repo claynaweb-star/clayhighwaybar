@@ -28,12 +28,14 @@ export const PERGUNTAS_POR_PARTIDA = 10;
  * chance; no ranking do mês vale a melhor das partidas, não a soma. O limite é
  * validado no servidor (Apps Script, ação quiz_start).
  */
-export const PARTIDAS_POR_DIA = 2;
+export const PARTIDAS_POR_DIA = 3;
 
 /**
- * Quantas perguntas difíceis por partida. Reduzido de 2 para 1 para deixar o
- * quiz cerca de 20% mais fácil: a vaga liberada vira uma pergunta média.
+ * Mistura de cada partida (soma = PERGUNTAS_POR_PARTIDA): 5 fáceis, 4 médias e
+ * 1 difícil. Deixa o quiz mais leve, com só uma difícil por partida.
  */
+export const QTD_FACEIS = 5;
+export const QTD_MEDIAS = 4;
 export const QTD_DIFICEIS = 1;
 
 /**

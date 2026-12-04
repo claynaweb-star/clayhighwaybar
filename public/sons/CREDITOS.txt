@@ -1,0 +1,34 @@
+Créditos e licenças dos sons do Quiz do Clay
+============================================
+
+Status atual: os efeitos de ACERTO e ERRO estão SINTETIZADOS na Web Audio API
+(sem arquivo), porque não foi possível baixar arquivos externos neste ambiente.
+Para usar sons gravados, basta colocar os arquivos abaixo em public/sons/ que o
+quiz passa a tocá-los no lugar do sintetizado (a 60%), sem precisar de deploy de
+código.
+
+Arquivos esperados (mp3 leve, menos de 80 KB cada):
+
+- erro-miado.mp3          Miado de gato curto (toca no erro / tempo esgotado).
+                          Hoje: SINTETIZADO (oscilador com formante e vibrato).
+
+- acerto-bateria.mp3      Virada curta de bateria / batida de prato (toca no acerto).
+                          Hoje: SINTETIZADO (bumbo + caixa + prato).
+
+- acerto-aplausos-yeah.mp3  Aplausos curtos + "Yeah!" de plateia (toca junto com a
+                            bateria no acerto, total até 2s).
+                            Hoje: SINTETIZADO (aplausos; sem o "Yeah!" falado).
+
+Jingles do fim da partida (arquivos reais, já no projeto):
+- jingleclay.mp3    Vitória 10/10 (70%).
+- jingleclay1.mp3   Sorteado na derrota (70%).
+- jingleclay2.mp3   Sorteado na derrota (70%).
+- jingleclay3.mp3   Sorteado na derrota (70%).
+
+Ao adicionar os sons gravados, use licença livre para uso comercial SEM
+necessidade de atribuição (ex.: Mixkit Free Sound Effects ou Pixabay Sound
+Effects) e anote aqui a origem e a licença de cada arquivo:
+
+- erro-miado.mp3:          fonte ___________  licença ___________
+- acerto-bateria.mp3:      fonte ___________  licença ___________
+- acerto-aplausos-yeah.mp3: fonte ___________  licença ___________

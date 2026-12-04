@@ -66,7 +66,7 @@ var COLS_QUIZ = ['Dia', 'WhatsApp', 'Nome', 'Telefone', 'Pontos', 'Acertos', 'Te
 var COLS_SEMANA = ['Data e hora', 'Nome', 'WhatsApp', 'Aceita novidades', 'Pontos', 'Acertos', 'Tempo', 'Resultado', 'Código do prêmio'];
 
 var QUIZ_VALIDADE_DIAS = 30;
-var QUIZ_PARTIDAS_POR_DIA = 2; // partidas por dia por WhatsApp (a melhor vale no ranking)
+var QUIZ_PARTIDAS_POR_DIA = 3; // partidas por dia por WhatsApp (a melhor vale no ranking)
 var COR_VENCEDOR = '#D9EAD3'; // verde claro da linha do vencedor do Quiz
 var ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem I, O, 0, 1
 

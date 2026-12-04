@@ -136,7 +136,7 @@ export default async function QuizDoClayPage() {
             <p>
               <span className="font-semibold text-fog">A partida.</span> Cada partida tem 10
               perguntas de diferentes níveis de dificuldade, de múltipla escolha, com 18 segundos
-              cada. Você tem direito a 2 partidas por dia por número de WhatsApp. No ranking vale a
+              cada. Você tem direito a 3 partidas por dia por número de WhatsApp. No ranking vale a
               sua melhor partida. Se sair da tela durante uma pergunta (trocar de aba, minimizar ou
               abrir outro app), aquela pergunta é perdida.
             </p>
@@ -172,7 +172,7 @@ export default async function QuizDoClayPage() {
             <p>
               <span className="font-semibold text-fog">Boné do Clay (ranking do mês).</span> Ganha o
               boné quem tiver mais acertos no mês; em caso de empate, quem fez em menos tempo. Vale a
-              sua melhor partida do dia, não a soma das duas. O Top 10 do mês aparece nesta página
+              sua melhor partida do dia, não a soma das partidas. O Top 10 do mês aparece nesta página
               apenas com o primeiro nome e a inicial do sobrenome.
             </p>
             <p>

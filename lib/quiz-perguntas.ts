@@ -6,10 +6,10 @@
  * navegador. A cada partida o servidor sorteia 10 perguntas daqui, embaralha as
  * alternativas e envia ao cliente apenas enunciado + alternativas (sem a certa).
  *
- * DIFICULDADE: a partida tem 8 perguntas de nível "medio" e 2 de nível
- * "dificil". As 2 difíceis caem em posições sorteadas a partir da 3ª pergunta
- * (ver QTD_DIFICEIS/PRIMEIRA_POSICAO_DIFICIL em lib/quiz-tipos.ts); as demais são
- * do grupo "medio".
+ * DIFICULDADE: a partida tem 5 perguntas "facil", 4 "medio" e 1 "dificil"
+ * (ver QTD_FACEIS/QTD_MEDIAS/QTD_DIFICEIS em lib/quiz-tipos.ts). A difícil cai
+ * numa posição sorteada a partir da 3ª pergunta (PRIMEIRA_POSICAO_DIFICIL).
+ * Perguntas com `ativa: false` (ex.: as de ano/data) ficam fora do sorteio.
  *
  * COMO EDITAR: cada pergunta tem um `id` único e estável (não reaproveite ids
  * de perguntas removidas), um `nivel` ("medio" ou "dificil"), um `enunciado`, 4
@@ -20,11 +20,17 @@
  * precisão de data nem gerar dúvida por lançamento em países diferentes. REGRA
  * DE OURO: se houver qualquer dúvida sobre o fato ou a data, a pergunta não entra.
  */
-export type NivelPergunta = "medio" | "dificil";
+export type NivelPergunta = "facil" | "medio" | "dificil";
 
 export type Pergunta = {
   id: number;
   nivel: NivelPergunta;
+  /**
+   * Quando false, a pergunta NÃO entra no sorteio (fica guardada no banco para
+   * voltar depois). Ausente/true = ativa. Usado para tirar as perguntas de
+   * ano/data sem apagá-las.
+   */
+  ativa?: boolean;
   enunciado: string;
   alternativas: [string, string, string, string];
   correta: 0 | 1 | 2 | 3;
@@ -247,36 +253,36 @@ export const PERGUNTAS: Pergunta[] = [
 
   // ===================== NÍVEL DIFÍCIL (ids 201–280) =====================
   // -- Ano de lançamento (erradas a >= 4 anos da certa e em épocas diferentes) --
-  { id: 201, nivel: "dificil", banda: "Pink Floyd", enunciado: "Em que ano foi lançado o álbum “The Dark Side of the Moon”, do Pink Floyd?", alternativas: ["1973", "1967", "1981", "1990"], correta: 0 },
-  { id: 202, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Thriller”, de Michael Jackson?", alternativas: ["1982", "1975", "1989", "1996"], correta: 0 },
-  { id: 203, nivel: "dificil", banda: "AC/DC", enunciado: "Em que ano foi lançado o álbum “Back in Black”, do AC/DC?", alternativas: ["1980", "1973", "1987", "1994"], correta: 0 },
-  { id: 204, nivel: "dificil", banda: "Nirvana", enunciado: "Em que ano foi lançado o álbum “Nevermind”, do Nirvana?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
-  { id: 205, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “Master of Puppets”, do Metallica?", alternativas: ["1986", "1979", "1993", "2000"], correta: 0 },
-  { id: 206, nivel: "dificil", banda: "Guns N’ Roses", enunciado: "Em que ano foi lançado o álbum “Appetite for Destruction”, do Guns N’ Roses?", alternativas: ["1987", "1980", "1994", "2001"], correta: 0 },
-  { id: 207, nivel: "dificil", banda: "Pink Floyd", enunciado: "Em que ano foi lançado o álbum “The Wall”, do Pink Floyd?", alternativas: ["1979", "1972", "1986", "1993"], correta: 0 },
-  { id: 208, nivel: "dificil", banda: "Led Zeppelin", enunciado: "Em que ano foi lançado o álbum “Led Zeppelin IV” (o do “Stairway to Heaven”)?", alternativas: ["1971", "1964", "1978", "1985"], correta: 0 },
-  { id: 209, nivel: "dificil", tema: "nacional", banda: "Sepultura", enunciado: "Em que ano o Sepultura lançou o álbum “Roots”?", alternativas: ["1996", "1989", "2003", "2010"], correta: 0 },
-  { id: 210, nivel: "dificil", banda: "The Beatles", enunciado: "Em que ano os Beatles anunciaram oficialmente o fim da banda?", alternativas: ["1970", "1963", "1977", "1984"], correta: 0 },
-  { id: 211, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Hybrid Theory”, do Linkin Park?", alternativas: ["2000", "1993", "2007", "2014"], correta: 0 },
-  { id: 212, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Toxicity”, do System of a Down?", alternativas: ["2001", "1994", "2008", "2015"], correta: 0 },
-  { id: 213, nivel: "dificil", banda: "Pearl Jam", enunciado: "Em que ano foi lançado o álbum “Ten”, do Pearl Jam?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
-  { id: 214, nivel: "dificil", banda: "Red Hot Chili Peppers", enunciado: "Em que ano foi lançado o álbum “Californication”, do Red Hot Chili Peppers?", alternativas: ["1999", "1992", "2006", "2013"], correta: 0 },
-  { id: 215, nivel: "dificil", banda: "Iron Maiden", enunciado: "Em que ano foi lançado o álbum “The Number of the Beast”, do Iron Maiden?", alternativas: ["1982", "1975", "1989", "1996"], correta: 0 },
-  { id: 216, nivel: "dificil", banda: "Green Day", enunciado: "Em que ano foi lançado o álbum “Dookie”, do Green Day?", alternativas: ["1994", "1987", "2001", "2008"], correta: 0 },
-  { id: 217, nivel: "dificil", banda: "Green Day", enunciado: "Em que ano foi lançado o álbum “American Idiot”, do Green Day?", alternativas: ["2004", "1997", "2011", "2018"], correta: 0 },
-  { id: 218, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “OK Computer”, do Radiohead?", alternativas: ["1997", "1990", "2004", "2011"], correta: 0 },
-  { id: 219, nivel: "dificil", banda: "Oasis", enunciado: "Em que ano foi lançado o álbum “(What’s the Story) Morning Glory?”, do Oasis?", alternativas: ["1995", "1988", "2002", "2009"], correta: 0 },
-  { id: 220, nivel: "dificil", banda: "Queen", enunciado: "Em que ano foi lançado o single “Bohemian Rhapsody”, do Queen?", alternativas: ["1975", "1968", "1982", "1989"], correta: 0 },
-  { id: 221, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Hotel California”, dos Eagles?", alternativas: ["1976", "1969", "1983", "1990"], correta: 0 },
-  { id: 222, nivel: "dificil", banda: "Legião Urbana", enunciado: "Em que ano foi lançado o álbum de estreia da Legião Urbana?", alternativas: ["1985", "1978", "1992", "1999"], correta: 0 },
-  { id: 223, nivel: "dificil", banda: "U2", enunciado: "Em que ano foi lançado o álbum “The Joshua Tree”, do U2?", alternativas: ["1987", "1980", "1994", "2001"], correta: 0 },
-  { id: 224, nivel: "dificil", enunciado: "Em que ano Freddie Mercury faleceu?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
-  { id: 225, nivel: "dificil", enunciado: "Em que ano John Lennon foi assassinado?", alternativas: ["1980", "1973", "1987", "1994"], correta: 0 },
-  { id: 226, nivel: "dificil", enunciado: "Em que ano aconteceu a primeira edição do Rock in Rio?", alternativas: ["1985", "1978", "1992", "1999"], correta: 0 },
-  { id: 227, nivel: "dificil", enunciado: "Em que ano aconteceu o festival de Woodstock?", alternativas: ["1969", "1962", "1976", "1983"], correta: 0 },
-  { id: 228, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum de estreia “Slipknot”, da banda Slipknot?", alternativas: ["1999", "1992", "2006", "2013"], correta: 0 },
-  { id: 229, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “Ride the Lightning”, do Metallica?", alternativas: ["1984", "1977", "1991", "1998"], correta: 0 },
-  { id: 230, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “…And Justice for All”, do Metallica?", alternativas: ["1988", "1981", "1995", "2002"], correta: 0 },
+  { id: 201, ativa: false, nivel: "dificil", banda: "Pink Floyd", enunciado: "Em que ano foi lançado o álbum “The Dark Side of the Moon”, do Pink Floyd?", alternativas: ["1973", "1967", "1981", "1990"], correta: 0 },
+  { id: 202, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Thriller”, de Michael Jackson?", alternativas: ["1982", "1975", "1989", "1996"], correta: 0 },
+  { id: 203, ativa: false, nivel: "dificil", banda: "AC/DC", enunciado: "Em que ano foi lançado o álbum “Back in Black”, do AC/DC?", alternativas: ["1980", "1973", "1987", "1994"], correta: 0 },
+  { id: 204, ativa: false, nivel: "dificil", banda: "Nirvana", enunciado: "Em que ano foi lançado o álbum “Nevermind”, do Nirvana?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
+  { id: 205, ativa: false, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “Master of Puppets”, do Metallica?", alternativas: ["1986", "1979", "1993", "2000"], correta: 0 },
+  { id: 206, ativa: false, nivel: "dificil", banda: "Guns N’ Roses", enunciado: "Em que ano foi lançado o álbum “Appetite for Destruction”, do Guns N’ Roses?", alternativas: ["1987", "1980", "1994", "2001"], correta: 0 },
+  { id: 207, ativa: false, nivel: "dificil", banda: "Pink Floyd", enunciado: "Em que ano foi lançado o álbum “The Wall”, do Pink Floyd?", alternativas: ["1979", "1972", "1986", "1993"], correta: 0 },
+  { id: 208, ativa: false, nivel: "dificil", banda: "Led Zeppelin", enunciado: "Em que ano foi lançado o álbum “Led Zeppelin IV” (o do “Stairway to Heaven”)?", alternativas: ["1971", "1964", "1978", "1985"], correta: 0 },
+  { id: 209, ativa: false, nivel: "dificil", tema: "nacional", banda: "Sepultura", enunciado: "Em que ano o Sepultura lançou o álbum “Roots”?", alternativas: ["1996", "1989", "2003", "2010"], correta: 0 },
+  { id: 210, ativa: false, nivel: "dificil", banda: "The Beatles", enunciado: "Em que ano os Beatles anunciaram oficialmente o fim da banda?", alternativas: ["1970", "1963", "1977", "1984"], correta: 0 },
+  { id: 211, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Hybrid Theory”, do Linkin Park?", alternativas: ["2000", "1993", "2007", "2014"], correta: 0 },
+  { id: 212, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Toxicity”, do System of a Down?", alternativas: ["2001", "1994", "2008", "2015"], correta: 0 },
+  { id: 213, ativa: false, nivel: "dificil", banda: "Pearl Jam", enunciado: "Em que ano foi lançado o álbum “Ten”, do Pearl Jam?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
+  { id: 214, ativa: false, nivel: "dificil", banda: "Red Hot Chili Peppers", enunciado: "Em que ano foi lançado o álbum “Californication”, do Red Hot Chili Peppers?", alternativas: ["1999", "1992", "2006", "2013"], correta: 0 },
+  { id: 215, ativa: false, nivel: "dificil", banda: "Iron Maiden", enunciado: "Em que ano foi lançado o álbum “The Number of the Beast”, do Iron Maiden?", alternativas: ["1982", "1975", "1989", "1996"], correta: 0 },
+  { id: 216, ativa: false, nivel: "dificil", banda: "Green Day", enunciado: "Em que ano foi lançado o álbum “Dookie”, do Green Day?", alternativas: ["1994", "1987", "2001", "2008"], correta: 0 },
+  { id: 217, ativa: false, nivel: "dificil", banda: "Green Day", enunciado: "Em que ano foi lançado o álbum “American Idiot”, do Green Day?", alternativas: ["2004", "1997", "2011", "2018"], correta: 0 },
+  { id: 218, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “OK Computer”, do Radiohead?", alternativas: ["1997", "1990", "2004", "2011"], correta: 0 },
+  { id: 219, ativa: false, nivel: "dificil", banda: "Oasis", enunciado: "Em que ano foi lançado o álbum “(What’s the Story) Morning Glory?”, do Oasis?", alternativas: ["1995", "1988", "2002", "2009"], correta: 0 },
+  { id: 220, ativa: false, nivel: "dificil", banda: "Queen", enunciado: "Em que ano foi lançado o single “Bohemian Rhapsody”, do Queen?", alternativas: ["1975", "1968", "1982", "1989"], correta: 0 },
+  { id: 221, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum “Hotel California”, dos Eagles?", alternativas: ["1976", "1969", "1983", "1990"], correta: 0 },
+  { id: 222, ativa: false, nivel: "dificil", banda: "Legião Urbana", enunciado: "Em que ano foi lançado o álbum de estreia da Legião Urbana?", alternativas: ["1985", "1978", "1992", "1999"], correta: 0 },
+  { id: 223, ativa: false, nivel: "dificil", banda: "U2", enunciado: "Em que ano foi lançado o álbum “The Joshua Tree”, do U2?", alternativas: ["1987", "1980", "1994", "2001"], correta: 0 },
+  { id: 224, ativa: false, nivel: "dificil", enunciado: "Em que ano Freddie Mercury faleceu?", alternativas: ["1991", "1984", "1998", "2005"], correta: 0 },
+  { id: 225, ativa: false, nivel: "dificil", enunciado: "Em que ano John Lennon foi assassinado?", alternativas: ["1980", "1973", "1987", "1994"], correta: 0 },
+  { id: 226, ativa: false, nivel: "dificil", enunciado: "Em que ano aconteceu a primeira edição do Rock in Rio?", alternativas: ["1985", "1978", "1992", "1999"], correta: 0 },
+  { id: 227, ativa: false, nivel: "dificil", enunciado: "Em que ano aconteceu o festival de Woodstock?", alternativas: ["1969", "1962", "1976", "1983"], correta: 0 },
+  { id: 228, ativa: false, nivel: "dificil", enunciado: "Em que ano foi lançado o álbum de estreia “Slipknot”, da banda Slipknot?", alternativas: ["1999", "1992", "2006", "2013"], correta: 0 },
+  { id: 229, ativa: false, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “Ride the Lightning”, do Metallica?", alternativas: ["1984", "1977", "1991", "1998"], correta: 0 },
+  { id: 230, ativa: false, nivel: "dificil", banda: "Metallica", enunciado: "Em que ano foi lançado o álbum “…And Justice for All”, do Metallica?", alternativas: ["1988", "1981", "1995", "2002"], correta: 0 },
 
   // -- De qual álbum é a música --
   { id: 231, nivel: "dificil", banda: "Iron Maiden", enunciado: "A música “Hallowed Be Thy Name” está em qual álbum do Iron Maiden?", alternativas: ["The Number of the Beast", "Powerslave", "Killers", "Piece of Mind"], correta: 0 },
@@ -376,6 +382,54 @@ export const PERGUNTAS: Pergunta[] = [
   { id: 332, nivel: "medio", tema: "pegadinha", ultimaFixa: true, enunciado: "Qual destas bandas de thrash metal o Baitaca fundou?", alternativas: ["Sepultura", "Megadeth", "Kreator", "Nenhuma das alternativas"], correta: 3 },
   { id: 333, nivel: "medio", tema: "pegadinha", ultimaFixa: true, enunciado: "Em qual destas bandas de metal o Baitaca trocou a gaita pela guitarra?", alternativas: ["Iron Maiden", "Judas Priest", "Helloween", "Nenhuma das alternativas"], correta: 3 },
   { id: 334, nivel: "medio", tema: "pegadinha", ultimaFixa: true, enunciado: "Baitaca foi vocalista de qual destas bandas de rock?", alternativas: ["AC/DC", "Guns N’ Roses", "Aerosmith", "Nenhuma das alternativas"], correta: 3 },
+
+  // ===================== NÍVEL FÁCIL (ids 335+) =====================
+  // Perguntas fáceis de rock (bandas, vocalistas e músicas famosas), sem ano/data.
+  { id: 335, nivel: "facil", banda: "Queen", enunciado: "Quem é o vocalista do Queen?", alternativas: ["Freddie Mercury", "Mick Jagger", "Robert Plant", "Bono"], correta: 0 },
+  { id: 336, nivel: "facil", banda: "Deep Purple", enunciado: "Qual banda gravou “Smoke on the Water”?", alternativas: ["Deep Purple", "Led Zeppelin", "Black Sabbath", "Rainbow"], correta: 0 },
+  { id: 337, nivel: "facil", banda: "AC/DC", enunciado: "Quem canta “Highway to Hell”?", alternativas: ["AC/DC", "Guns N' Roses", "Motörhead", "Kiss"], correta: 0 },
+  { id: 338, nivel: "facil", banda: "Metallica", enunciado: "“Nothing Else Matters” é de qual banda?", alternativas: ["Metallica", "Megadeth", "Slayer", "Anthrax"], correta: 0 },
+  { id: 339, nivel: "facil", banda: "U2", enunciado: "Quem é o vocalista do U2?", alternativas: ["Bono", "The Edge", "Sting", "Chris Martin"], correta: 0 },
+  { id: 340, nivel: "facil", banda: "The Beatles", enunciado: "De qual país eram os Beatles?", alternativas: ["Inglaterra", "Estados Unidos", "Irlanda", "Austrália"], correta: 0 },
+  { id: 341, nivel: "facil", banda: "Guns N’ Roses", enunciado: "“Sweet Child O' Mine” é de qual banda?", alternativas: ["Guns N' Roses", "Bon Jovi", "Aerosmith", "Def Leppard"], correta: 0 },
+  { id: 342, nivel: "facil", banda: "Guns N’ Roses", enunciado: "O guitarrista Slash ficou famoso em qual banda?", alternativas: ["Guns N' Roses", "Metallica", "Nirvana", "Queen"], correta: 0 },
+  { id: 343, nivel: "facil", banda: "The Beatles", enunciado: "Qual instrumento Paul McCartney toca principalmente nos Beatles?", alternativas: ["Baixo", "Bateria", "Teclado", "Saxofone"], correta: 0 },
+  { id: 344, nivel: "facil", banda: "Queen", enunciado: "“Bohemian Rhapsody” é de qual banda?", alternativas: ["Queen", "The Who", "Pink Floyd", "Genesis"], correta: 0 },
+  { id: 345, nivel: "facil", banda: "Iron Maiden", enunciado: "Quem é o vocalista do Iron Maiden?", alternativas: ["Bruce Dickinson", "Rob Halford", "Ozzy Osbourne", "Ronnie James Dio"], correta: 0 },
+  { id: 346, nivel: "facil", banda: "Metallica", enunciado: "“Enter Sandman” é de qual banda?", alternativas: ["Metallica", "Pantera", "Sepultura", "Slipknot"], correta: 0 },
+  { id: 347, nivel: "facil", banda: "Rolling Stones", enunciado: "Qual banda tem Mick Jagger como vocalista?", alternativas: ["Rolling Stones", "The Beatles", "The Kinks", "The Who"], correta: 0 },
+  { id: 348, nivel: "facil", banda: "Pink Floyd", enunciado: "“Another Brick in the Wall” é de qual banda?", alternativas: ["Pink Floyd", "Genesis", "Yes", "King Crimson"], correta: 0 },
+  { id: 349, nivel: "facil", banda: "Bob Dylan", enunciado: "Quem canta “Like a Rolling Stone”?", alternativas: ["Bob Dylan", "Neil Young", "Bruce Springsteen", "Tom Petty"], correta: 0 },
+  { id: 350, nivel: "facil", banda: "Nirvana", enunciado: "Quem foi o vocalista do Nirvana?", alternativas: ["Kurt Cobain", "Dave Grohl", "Eddie Vedder", "Chris Cornell"], correta: 0 },
+  { id: 351, nivel: "facil", banda: "Foo Fighters", enunciado: "Dave Grohl, do Nirvana, criou qual banda depois?", alternativas: ["Foo Fighters", "Pearl Jam", "Soundgarden", "Audioslave"], correta: 0 },
+  { id: 352, nivel: "facil", banda: "AC/DC", enunciado: "“Back in Black” é de qual banda?", alternativas: ["AC/DC", "Whitesnake", "Scorpions", "Van Halen"], correta: 0 },
+  { id: 353, nivel: "facil", banda: "Ramones", enunciado: "Qual destas é uma banda de rock?", alternativas: ["Ramones", "ABBA", "Bee Gees", "Village People"], correta: 0 },
+  { id: 354, nivel: "facil", banda: "Led Zeppelin", enunciado: "“Stairway to Heaven” é de qual banda?", alternativas: ["Led Zeppelin", "Deep Purple", "Rush", "Journey"], correta: 0 },
+  { id: 355, nivel: "facil", banda: "Queen", enunciado: "Quem é o guitarrista do Queen?", alternativas: ["Brian May", "Angus Young", "Eric Clapton", "Jimmy Page"], correta: 0 },
+  { id: 356, nivel: "facil", banda: "Eagles", enunciado: "“Hotel California” é de qual banda?", alternativas: ["Eagles", "Fleetwood Mac", "Doobie Brothers", "America"], correta: 0 },
+  { id: 357, nivel: "facil", banda: "AC/DC", enunciado: "De qual país é a banda AC/DC?", alternativas: ["Austrália", "Inglaterra", "Estados Unidos", "Canadá"], correta: 0 },
+  { id: 358, nivel: "facil", banda: "Aerosmith", enunciado: "Quem é o vocalista do Aerosmith?", alternativas: ["Steven Tyler", "Jon Bon Jovi", "David Lee Roth", "Sammy Hagar"], correta: 0 },
+  { id: 359, nivel: "facil", banda: "Black Sabbath", enunciado: "“Paranoid” é de qual banda?", alternativas: ["Black Sabbath", "Judas Priest", "Motörhead", "Dio"], correta: 0 },
+  { id: 360, nivel: "facil", banda: "Black Sabbath", enunciado: "Ozzy Osbourne ficou famoso como vocalista de qual banda?", alternativas: ["Black Sabbath", "Deep Purple", "Led Zeppelin", "Rainbow"], correta: 0 },
+  { id: 361, nivel: "facil", banda: "Bon Jovi", enunciado: "“Livin' on a Prayer” é de qual banda?", alternativas: ["Bon Jovi", "Europe", "Journey", "Toto"], correta: 0 },
+  { id: 362, nivel: "facil", banda: "Queen", enunciado: "Qual banda canta “We Will Rock You”?", alternativas: ["Queen", "Kiss", "Sweet", "Slade"], correta: 0 },
+  { id: 363, nivel: "facil", banda: "The Doors", enunciado: "Jim Morrison foi vocalista de qual banda?", alternativas: ["The Doors", "The Animals", "The Byrds", "The Kinks"], correta: 0 },
+  { id: 364, nivel: "facil", banda: "Pink Floyd", enunciado: "“Wish You Were Here” é de qual banda?", alternativas: ["Pink Floyd", "The Doors", "Cream", "Yes"], correta: 0 },
+  { id: 365, nivel: "facil", banda: "AC/DC", enunciado: "Qual banda tem a música “Thunderstruck”?", alternativas: ["AC/DC", "Metallica", "Kiss", "Scorpions"], correta: 0 },
+  { id: 366, nivel: "facil", banda: "The Cranberries", enunciado: "“Zombie” é de qual banda?", alternativas: ["The Cranberries", "No Doubt", "Garbage", "Hole"], correta: 0 },
+  { id: 367, nivel: "facil", banda: "Oasis", enunciado: "Qual banda gravou “Wonderwall”?", alternativas: ["Oasis", "Blur", "Pulp", "Suede"], correta: 0 },
+  { id: 368, nivel: "facil", banda: "Scorpions", enunciado: "“Wind of Change”, com assovio no começo, é de qual banda?", alternativas: ["Scorpions", "Europe", "Whitesnake", "Journey"], correta: 0 },
+  { id: 369, nivel: "facil", banda: "Kiss", enunciado: "Qual banda é famosa por tocar com os rostos pintados?", alternativas: ["Kiss", "Ramones", "Blondie", "The Police"], correta: 0 },
+  { id: 370, nivel: "facil", banda: "Legião Urbana", tema: "nacional", enunciado: "“Faroeste Caboclo” é de qual banda?", alternativas: ["Legião Urbana", "Titãs", "Capital Inicial", "Os Paralamas do Sucesso"], correta: 0 },
+  { id: 371, nivel: "facil", banda: "Legião Urbana", tema: "nacional", enunciado: "Quem foi o vocalista da Legião Urbana?", alternativas: ["Renato Russo", "Cazuza", "Herbert Vianna", "Dado Villa-Lobos"], correta: 0 },
+  { id: 372, nivel: "facil", banda: "Titãs", tema: "nacional", enunciado: "De qual país é a banda Titãs?", alternativas: ["Brasil", "Portugal", "Argentina", "Estados Unidos"], correta: 0 },
+  { id: 373, nivel: "facil", banda: "Legião Urbana", tema: "nacional", enunciado: "“Tempo Perdido” é de qual banda?", alternativas: ["Legião Urbana", "Capital Inicial", "Engenheiros do Hawaii", "Biquíni Cavadão"], correta: 0 },
+  { id: 374, nivel: "facil", banda: "Cazuza", tema: "nacional", enunciado: "“Exagerado” é de qual cantor?", alternativas: ["Cazuza", "Ney Matogrosso", "Lulu Santos", "Lobão"], correta: 0 },
+  { id: 375, nivel: "facil", banda: "Os Paralamas do Sucesso", tema: "nacional", enunciado: "Herbert Vianna é vocalista de qual banda?", alternativas: ["Os Paralamas do Sucesso", "Titãs", "Capital Inicial", "Skank"], correta: 0 },
+  { id: 376, nivel: "facil", banda: "Sepultura", tema: "nacional", enunciado: "Qual banda brasileira gravou “Roots Bloody Roots”?", alternativas: ["Sepultura", "Angra", "Krisiun", "Ratos de Porão"], correta: 0 },
+  { id: 377, nivel: "facil", banda: "Skank", tema: "nacional", enunciado: "Samuel Rosa é vocalista de qual banda?", alternativas: ["Skank", "Jota Quest", "Los Hermanos", "Charlie Brown Jr."], correta: 0 },
+  { id: 378, nivel: "facil", banda: "Capital Inicial", tema: "nacional", enunciado: "“Primeiros Erros (Chove)” é de qual banda?", alternativas: ["Capital Inicial", "Legião Urbana", "Kid Abelha", "Titãs"], correta: 0 },
+  { id: 379, nivel: "facil", banda: "Charlie Brown Jr.", tema: "nacional", enunciado: "Chorão foi vocalista de qual banda?", alternativas: ["Charlie Brown Jr.", "O Rappa", "Raimundos", "CPM 22"], correta: 0 },
 ];
 
 /** Quantas perguntas o banco tem no total. */

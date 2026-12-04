@@ -1,5 +1,0 @@
-Coloque aqui os dois efeitos do Quiz do Clay (mp3 leve, < 50 KB cada):
-- miado-acerto.mp3  (miado de gato curto, ate 1s, tocado no acerto)
-- plateia-erro.mp3  (aaah de plateia decepcionada, ate 2s, tocado no erro/tempo)
-Licenca livre para uso comercial sem atribuicao (ex.: Pixabay Sound Effects).
-Sem esses arquivos, o quiz usa o efeito sintetizado equivalente.

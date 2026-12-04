@@ -42,12 +42,18 @@ void E3;
  * no efeito sintetizado equivalente (nada quebra, nada atrasa a próxima tela).
  */
 const EFEITOS_ARQUIVO = {
-  acerto: "/sons/miado-acerto.mp3",
-  erro: "/sons/plateia-erro.mp3",
+  erro: "/sons/erro-miado.mp3", // miado de gato (erro / tempo esgotado)
+  bateria: "/sons/acerto-bateria.mp3", // virada de bateria (acerto)
+  aplausos: "/sons/acerto-aplausos-yeah.mp3", // aplausos + "Yeah!" (acerto)
 } as const;
 
-/** Jingle do Clay, tocado na vitória (10/10). Só a tela de resultado usa. */
+/** Jingles do fim: vitória (10/10) e os sorteados para quem não gabaritou. */
 const JINGLE_VITORIA = "/jingleclay.mp3";
+const JINGLES_DERROTA = [
+  "/jingleclay1.mp3",
+  "/jingleclay2.mp3",
+  "/jingleclay3.mp3",
+] as const;
 
 /** Volume dos efeitos (acerto/erro), em arquivo ou sintetizados (0 a 1). */
 const VOL_EFEITO = 0.6;
@@ -60,11 +66,13 @@ export class MotorDeSom {
   private master: GainNode | null = null;
   private _ligado = true;
 
-  // Efeitos em arquivo (miado no acerto, plateia no erro), decodificados uma vez
-  // quando a partida começa, para tocarem sem atraso no celular.
-  private bufAcerto: AudioBuffer | null = null;
-  private bufErro: AudioBuffer | null = null;
-  private bufJingle: AudioBuffer | null = null;
+  // Efeitos e jingles em arquivo, decodificados uma vez quando a partida começa,
+  // para tocarem sem atraso no celular. Faltando o arquivo, cai no sintetizado.
+  private bufErro: AudioBuffer | null = null; // miado (erro)
+  private bufBateria: AudioBuffer | null = null; // bateria (acerto)
+  private bufAplausos: AudioBuffer | null = null; // aplausos + "Yeah!" (acerto)
+  private bufJingle: AudioBuffer | null = null; // vitória 10/10
+  private bufJinglesDerrota: (AudioBuffer | null)[] = []; // sorteados na derrota
   private efeitosPedidos = false;
 
   // Música de fundo (loop de rock sintetizado).
@@ -151,14 +159,22 @@ export class MotorDeSom {
         return null;
       }
     };
-    void carregar(EFEITOS_ARQUIVO.acerto).then((b) => {
-      this.bufAcerto = b;
-    });
     void carregar(EFEITOS_ARQUIVO.erro).then((b) => {
       this.bufErro = b;
     });
+    void carregar(EFEITOS_ARQUIVO.bateria).then((b) => {
+      this.bufBateria = b;
+    });
+    void carregar(EFEITOS_ARQUIVO.aplausos).then((b) => {
+      this.bufAplausos = b;
+    });
     void carregar(JINGLE_VITORIA).then((b) => {
       this.bufJingle = b;
+    });
+    JINGLES_DERROTA.forEach((url, i) => {
+      void carregar(url).then((b) => {
+        this.bufJinglesDerrota[i] = b;
+      });
     });
   }
 
@@ -186,7 +202,7 @@ export class MotorDeSom {
   /**
    * Miado de gato curto e simpático (~0,6s), sintetizado: tom sobe e depois
    * desce ("mi-au"), com vibrato, formante por filtro passa-banda e envelope
-   * suave. Usado no acerto quando não há o arquivo de som.
+   * suave. Usado no ERRO quando não há o arquivo erro-miado.mp3.
    */
   private miau(): void {
     const ctx = this.ctx!;
@@ -230,65 +246,81 @@ export class MotorDeSom {
     lfo.stop(t0 + dur + 0.02);
   }
 
+  /** Rajada curta de ruído filtrado (para caixa, prato e aplausos). */
+  private ruidoEfeito(
+    saida: AudioNode,
+    inicio: number,
+    dur: number,
+    pico: number,
+    filtroHz: number,
+    tipoFiltro: BiquadFilterType = "bandpass",
+  ): void {
+    const ctx = this.ctx!;
+    const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+    const dados = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++) dados[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = tipoFiltro;
+    filtro.frequency.value = filtroHz;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, inicio);
+    g.gain.exponentialRampToValueAtTime(pico, inicio + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, inicio + dur);
+    src.connect(filtro);
+    filtro.connect(g);
+    g.connect(saida);
+    src.start(inicio);
+    src.stop(inicio + dur + 0.02);
+  }
+
   /**
-   * "Aaah" de plateia decepcionada (~1,5s), sintetizado: várias vozes
-   * (osciladores levemente desafinados) com formante de vogal "a" mais um ruído
-   * filtrado de fundo, todas com o tom descendo. Usado no erro/tempo sem arquivo.
+   * Acerto sintetizado (~1,7s, reserva quando não há os arquivos): uma virada
+   * curta de bateria (bumbo + caixa + prato) seguida de aplausos. Não é o "Yeah!"
+   * de plateia, que só vem do arquivo acerto-aplausos-yeah.mp3.
    */
-  private plateia(): void {
+  private bateriaAplausos(): void {
     const ctx = this.ctx!;
     const t0 = ctx.currentTime;
-    const dur = 1.5;
     const saida = this.saidaEfeito();
 
-    // Formante da vogal "a": passa-banda largo em torno de 900 Hz.
-    const formante = ctx.createBiquadFilter();
-    formante.type = "bandpass";
-    formante.frequency.value = 900;
-    formante.Q.value = 1.2;
-    formante.connect(saida);
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(1, t0 + 0.12);
-    env.gain.setValueAtTime(1, t0 + dur * 0.5);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    env.connect(formante);
-
-    // Coro de vozes desafinadas, todas caindo de tom (decepção).
-    const bases = [196, 220, 233, 262, 294];
-    for (const base of bases) {
+    // Bumbo: seno grave com queda rápida de tom.
+    const kick = (t: number) => {
       const o = ctx.createOscillator();
-      o.type = "sawtooth";
-      const detune = (Math.random() - 0.5) * 14;
-      o.frequency.setValueAtTime(base, t0);
-      o.frequency.exponentialRampToValueAtTime(base * 0.8, t0 + dur);
-      o.detune.value = detune;
-      const vg = ctx.createGain();
-      vg.gain.value = 0.16;
-      o.connect(vg);
-      vg.connect(env);
-      o.start(t0);
-      o.stop(t0 + dur + 0.02);
-    }
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(120, t);
+      o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g);
+      g.connect(saida);
+      o.start(t);
+      o.stop(t + 0.2);
+    };
+    // Caixa e prato: ruído filtrado curto / mais longo.
+    const snare = (t: number) => this.ruidoEfeito(saida, t, 0.16, 0.5, 1900);
+    const crash = (t: number) =>
+      this.ruidoEfeito(saida, t, 0.5, 0.4, 6000, "highpass");
 
-    // Ruído filtrado de fundo (textura de muita gente).
-    const n = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 1000;
-    const ng = ctx.createGain();
-    ng.gain.value = 0.12;
-    src.connect(bp);
-    bp.connect(ng);
-    ng.connect(env);
-    src.start(t0);
-    src.stop(t0 + dur + 0.02);
+    // Virada: bumbo, caixa, bumbo, caixa e prato (meio segundo).
+    kick(t0);
+    snare(t0 + 0.12);
+    kick(t0 + 0.24);
+    snare(t0 + 0.36);
+    crash(t0 + 0.48);
+
+    // Aplausos: várias rajadas curtas de ruído por ~1,2s depois da virada.
+    const ini = t0 + 0.5;
+    const dur = 1.2;
+    const quantas = 20;
+    for (let i = 0; i < quantas; i++) {
+      const t = ini + (i / quantas) * dur + Math.random() * 0.02;
+      this.ruidoEfeito(saida, t, 0.05, 0.3 + Math.random() * 0.25, 1600 + Math.random() * 1200);
+    }
   }
 
   // ---- blocos de síntese -------------------------------------------------
@@ -545,18 +577,23 @@ export class MotorDeSom {
     this.tom(1050, t, 0.05, "square", 0.35);
   }
 
-  /** Acertou: miado de gato curto (arquivo). Sem o arquivo, "ding" + palminha. */
+  /**
+   * Acertou: bateria + aplausos + "Yeah!" (arquivos acerto-bateria.mp3 e
+   * acerto-aplausos-yeah.mp3, tocados juntos, 60%). Sem os arquivos, cai na
+   * virada de bateria + aplausos sintetizada.
+   */
   acerto(): void {
     if (!this.pronto()) return;
     this.duckMusica();
-    if (this.bufAcerto) {
-      this.tocarBuffer(this.bufAcerto, VOL_EFEITO);
+    if (this.bufBateria || this.bufAplausos) {
+      if (this.bufBateria) this.tocarBuffer(this.bufBateria, VOL_EFEITO);
+      if (this.bufAplausos) this.tocarBuffer(this.bufAplausos, VOL_EFEITO);
       return;
     }
-    this.miau();
+    this.bateriaAplausos();
   }
 
-  /** Errou / acabou o tempo: "aaah" de plateia (arquivo). Sem ele, buzzer curto. */
+  /** Errou / acabou o tempo: miado de gato (arquivo, 60%). Sem ele, miado sintetizado. */
   erro(): void {
     if (!this.pronto()) return;
     this.duckMusica();
@@ -564,7 +601,7 @@ export class MotorDeSom {
       this.tocarBuffer(this.bufErro, VOL_EFEITO);
       return;
     }
-    this.plateia();
+    this.miau();
   }
 
   /** Vitória 10/10: jingle do Clay (arquivo, 70%). Sem o arquivo, fanfarra sintetizada. */
@@ -575,6 +612,23 @@ export class MotorDeSom {
       return;
     }
     this.vitoria();
+  }
+
+  /**
+   * Não gabaritou: jingle sorteado entre jingleclay1/2/3 (arquivo, 70%). Sem
+   * nenhum arquivo disponível, cai no "wah-wah" sintetizado da derrota.
+   */
+  derrotaJingle(): void {
+    if (!this.pronto()) return;
+    const carregados = this.bufJinglesDerrota.filter(
+      (b): b is AudioBuffer => b !== null,
+    );
+    if (carregados.length > 0) {
+      const buf = carregados[Math.floor(Math.random() * carregados.length)];
+      this.tocarBuffer(buf, VOL_JINGLE);
+      return;
+    }
+    this.derrota();
   }
 
   /** 10/10: fanfarra (arpejo ascendente) + palmas maiores. */

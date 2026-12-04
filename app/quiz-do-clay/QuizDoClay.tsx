@@ -713,7 +713,7 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
     if (tela !== "resultado" || !final || somFinalRef.current) return;
     somFinalRef.current = true;
     if (final.faixa === "lenda") somRef.current?.vitoriaJingle();
-    else somRef.current?.derrota();
+    else somRef.current?.derrotaJingle();
   }, [tela, final]);
 
   // ----- Música de fundo: toca durante o aviso e as perguntas; nas telas
@@ -962,6 +962,14 @@ export function QuizDoClay({ datas = [] }: { datas?: DataLista[] }) {
             (teste ||
               partidasHojeDoWa(telefoneDigits(whatsapp)) < PARTIDAS_POR_DIA)
           }
+          chancesRestantes={
+            teste
+              ? PARTIDAS_POR_DIA
+              : Math.max(
+                  0,
+                  PARTIDAS_POR_DIA - partidasHojeDoWa(telefoneDigits(whatsapp)),
+                )
+          }
         />
       )}
 
@@ -1003,7 +1011,7 @@ function TelaIntro({
         <div className="w-full max-w-xs rounded-2xl border border-[#f2a93b]/50 bg-[#17120e] p-3">
           <p className="text-sm font-bold text-[#f2a93b]">Você já jogou hoje!</p>
           <p className="mt-0.5 text-xs text-muted">
-            São 2 partidas por dia. Dá uma olhada no seu resultado:
+            São 3 partidas por dia. Dá uma olhada no seu resultado:
           </p>
           <button
             onClick={onVerResultado}
@@ -1662,6 +1670,7 @@ function TelaResultado({
   onInicio,
   onTentarDeNovo,
   podeTentarDeNovo,
+  chancesRestantes,
 }: {
   final: ResultadoFinal;
   datas: DataLista[];
@@ -1672,6 +1681,7 @@ function TelaResultado({
   onInicio: () => void;
   onTentarDeNovo: () => void;
   podeTentarDeNovo: boolean;
+  chancesRestantes: number;
 }) {
   const [dica, setDica] = useState("");
   const [compartilhando, setCompartilhando] = useState(false);
@@ -2066,14 +2076,15 @@ function TelaResultado({
           </button>
           {!final.teste && (
             <span className="text-[13px] font-bold text-[#F2A93B]">
-              Você tem mais 1 chance hoje!
+              Você ainda tem {chancesRestantes}{" "}
+              {chancesRestantes === 1 ? "chance" : "chances"} hoje!
             </span>
           )}
         </div>
       ) : (
         !final.teste && (
           <p className="mt-1 text-[13px] font-bold text-[#A99C8C]">
-            Volte amanhã para jogar de novo!
+            Volte amanhã para jogar de novo! 🤘
           </p>
         )
       )}
@@ -2162,7 +2173,7 @@ function TelaJaJogou({ onVoltar }: { onVoltar: () => void }) {
         <h2 className="font-display text-2xl text-fog">Você já jogou hoje!</h2>
       </div>
       <p className="max-w-xs text-sm text-muted">
-        São 2 partidas por dia por WhatsApp e você já usou as duas. Volta amanhã pra jogar de novo e subir no ranking. 🤘
+        São 3 partidas por dia por WhatsApp e você já usou as três. Volta amanhã pra jogar de novo e subir no ranking. 🤘
       </p>
       <button
         onClick={() =>
