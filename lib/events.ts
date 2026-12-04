@@ -19,6 +19,7 @@ export type Artist = {
  */
 export type Plataforma =
   | "Meaple/Sympla"
+  | "Meaple"
   | "Sympla"
   | "Pensa no Evento"
   | "Blueticket"
@@ -176,6 +177,7 @@ const CLAY_HIGHWAY = {
  */
 const PLATAFORMA_URL: Record<Exclude<Plataforma, "Bandas" | "Gratuito">, string> = {
   "Meaple/Sympla": "https://www.sympla.com.br",
+  Meaple: "https://meaple.com.br",
   Sympla: "https://www.sympla.com.br",
   "Pensa no Evento": "https://www.pensanoevento.com.br",
   Blueticket: "https://www.blueticket.com.br",
@@ -540,6 +542,31 @@ export const events: ClayEvent[] = [
     venue: CLAY_HIGHWAY,
     description:
       "Domingo de hard rock com entrada free! A Freework sobe ao palco do Clay com um tributo ao Nazareth e clássicos como Love Hurts e Hair of the Dog. Garanta sua entrada gratuita pelo link. Não é só show. É Clay!",
+  },
+  {
+    id: "after-christmas-flashbacks-26-12",
+    title: "After Christmas Flashbacks",
+    seoDescription:
+      "Depois do Natal, a festa continua! After Christmas Flashbacks no Clay Highway Bar, sábado 26/12, com os maiores hits do flashback na Linha Verde, Curitiba.",
+    date: "2026-12-26",
+    time: "20:00",
+    ocultarHorario: true,
+    genre: "Flashback anos 80, 90 e 2000",
+    banner: "/after-christmas-flashbacks-clay-highway-bar-26-12.jfif",
+    bannerAlt:
+      "After Christmas Flashbacks no Clay Highway Bar, balada de flashback em Curitiba no dia 26/12",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/natal",
+    lineup: [],
+    venue: CLAY_HIGHWAY,
+    description:
+      "O Natal passou, mas a festa continua! No sábado, 26/12, o Clay Highway Bar recebe o After Christmas Flashbacks, uma noite com os maiores sucessos dos anos 80, 90 e 2000 para dançar e cantar junto, na Linha Verde, no Capão Raso. A balada perfeita para quem quer o que fazer em Curitiba no fim de semana depois do Natal. Ingressos pela Meaple.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Menores apenas com autorização do responsável com firma reconhecida, conforme a Meaple.",
+      },
+    ],
   },
   {
     id: "geracao-coca-cola-27-12",
