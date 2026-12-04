@@ -115,16 +115,14 @@ export default function HomePage() {
             </span>
 
             <h1 className="font-display mt-6 text-4xl leading-[0.98] text-white drop-shadow-lg sm:text-5xl lg:text-6xl xl:text-7xl">
-              Bar de Rock em Curitiba:
+              {"O Bar Mais Rock'n'Roll"}
               <br />
-              <span className="text-accent">
-                {"o mais rock'n'roll da cidade"}
-              </span>
+              <span className="text-accent">de Curitiba</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-lg text-fog">
-              Shows ao vivo toda sexta, sábado e domingo na Linha Verde, Capão
-              Raso. O bar de rock mais avaliado de Curitiba no Google.
+              Música ao vivo toda semana em Curitiba: rock, tributos e atrações
+              nacionais e internacionais, na Linha Verde.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
