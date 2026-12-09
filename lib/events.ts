@@ -1465,6 +1465,40 @@ export const events: ClayEvent[] = [
       "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
     ],
   },
+  {
+    id: "after-reveillon-party-baile-da-ressaca",
+    title: "After Réveillon Party, Baile da Ressaca",
+    seoDescription:
+      "After Réveillon Party, Baile da Ressaca, no Clay Highway Bar, Curitiba, sábado 02/01/2027. Discotecagem e bandas ao vivo com flashbacks dos anos 70, 80, 90 e 2000.",
+    date: "2027-01-02",
+    time: "20:00",
+    horaFim: "03:30",
+    genre: "Flashback anos 70, 80, 90 e 2000",
+    featured: true,
+    banner: "/after-reveillon-party-clay-highway-bar-02-01.jfif",
+    bannerAlt:
+      "Flyer do After Réveillon Party, Baile da Ressaca, no Clay Highway Bar em Curitiba, sábado 02/01, com discotecagem e bandas ao vivo e flashbacks dos anos 70, 80, 90 e 2000",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/reveillon",
+    lineup: [],
+    venue: CLAY_HIGHWAY,
+    description:
+      "O réveillon passou, mas a festa não! 🎉 No sábado, 02/01, o Clay abre o ano com o After Réveillon Party, o Baile da Ressaca! 🥂\n\nUma noite inteira de flashbacks dos anos 70, 80, 90 e 2000, para cantar e dançar do começo ao fim. ✨\n\n🎧 Discotecagem e bandas ao vivo comandam a pista com os hits que marcaram gerações.\n\nTraz a galera e vem começar o ano dançando! Não é só show. É Clay! 📍 Clay Highway Bar — Linha Verde (BR-116), 17.253, Capão Raso, Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos mediante apresentação de autorização do responsável legal, com firma reconhecida em cartório.",
+      },
+      {
+        title: "Cancelamento de pedidos pagos",
+        text: "Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
 ];
 
 export function getSortedEvents(): ClayEvent[] {
