@@ -1433,6 +1433,38 @@ export const events: ClayEvent[] = [
       "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
     ],
   },
+  {
+    id: "summerfest-reggae-a-festa",
+    title: "SUMMERFEST REGGAE — A FESTA",
+    seoDescription:
+      "SUMMERFEST REGGAE no Clay Highway Bar, Curitiba, sábado 23/01/2027, a partir das 17h. Reggae e rock nacional com tributos a Bob Marley, Natiruts e O Rappa.",
+    date: "2027-01-23",
+    time: "17:00",
+    timeNote: "A partir das 17h",
+    genre: "Reggae / Festival",
+    featured: true,
+    banner: "/summerfest-reggae-a-festa-clay-highway-bar-23-01.jfif",
+    bannerAlt:
+      "Flyer do SUMMERFEST REGGAE, a festa no Clay Highway Bar em Curitiba, sábado 23/01, festival de reggae com leão rastafári ao pôr do sol",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/summereggae",
+    lineup: [
+      { name: "O Melhor do Reggae com Discotecagem", role: "17h" },
+      { name: "Marley e Elas", role: "18h · Bob Marley e Reggae Tributo" },
+      {
+        name: "Especial Natiruts 41",
+        role: "20h · Natiruts e Reggae Tributo",
+      },
+      { name: "MTX MFire Band", role: "22h30 · O Rappa Tributo" },
+    ],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Se Bob Marley, Armandinho, Natiruts, O Rappa e os melhores reggaes fazem parte da sua vida, não marque nada para 23/01! O verão vai pegar fogo no Clay! ☀️🎸\n\nPrepare-se para uma noite com aquela energia que faz você esquecer da hora, cantar de olhos fechados e querer que a festa nunca acabe!\n\n🌅 No sábado, 23/01, o Clay entra no clima do verão com uma mistura irresistível de reggae, rock nacional e os hits que marcaram gerações!\n\n🔥 4 bandas para fazer essa noite acontecer! Os hits que fizeram história e transformam qualquer noite em uma festa!\n\n🪩 Não é só uma festa. É a trilha sonora dos seus melhores verões ao vivo! Aquelas músicas que você ama. Aquela energia que você sente falta. Uma noite inteira para viver tudo isso!\n\n📅 Sábado, 23 de janeiro, a partir das 17h.\nNão é só show. É Clay!\n📍 Clay Highway Bar — referência em rock e música ao vivo em Curitiba.",
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
 ];
 
 export function getSortedEvents(): ClayEvent[] {
