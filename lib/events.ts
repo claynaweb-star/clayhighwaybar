@@ -1437,7 +1437,7 @@ export const events: ClayEvent[] = [
     id: "summerfest-reggae-a-festa",
     title: "SUMMERFEST REGGAE — A FESTA",
     seoDescription:
-      "SUMMERFEST REGGAE no Clay Highway Bar, Curitiba, sábado 23/01/2027, a partir das 17h. Reggae e rock nacional com tributos a Bob Marley, Natiruts e O Rappa.",
+      "SUMMERFEST REGGAE no Clay Highway Bar, Curitiba, sábado 23/01/2027, a partir das 17h. Reggae e rock nacional com 4 bandas: tributos a Bob Marley, Natiruts e O Rappa, Banda Mocken e discotecagem.",
     date: "2027-01-23",
     time: "17:00",
     timeNote: "A partir das 17h",
@@ -1450,12 +1450,13 @@ export const events: ClayEvent[] = [
     linkIngresso: "https://meaple.com.br/clayhighwaybar/summereggae",
     lineup: [
       { name: "O Melhor do Reggae com Discotecagem", role: "17h" },
-      { name: "Marley e Elas", role: "18h · Bob Marley e Reggae Tributo" },
+      { name: "Marley e Elas", role: "18h · Bob Marley Tributo" },
       {
-        name: "Especial Natiruts 41",
-        role: "20h · Natiruts e Reggae Tributo",
+        name: "Banda Mocken",
+        role: "20h · Armandinho, Maneva, Dazaranha, Cidade Negra, Planta e Raiz, Chimaruts, Maskavo",
       },
-      { name: "MTX MFire Band", role: "22h30 · O Rappa Tributo" },
+      { name: "Especial Natiruts 41", role: "22h30 · Natiruts Tributo" },
+      { name: "MTX MFire Band", role: "01h · O Rappa Tributo" },
     ],
     venue: CLAY_HIGHWAY,
     description:
