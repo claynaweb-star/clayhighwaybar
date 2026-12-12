@@ -205,7 +205,10 @@ function Footer() {
             height={72}
             className="h-18 w-18"
           />
-          <p className="mt-3">{SITE.address.street}</p>
+          <p className="mt-3 text-fog">
+            Clay Highway Bar (antigo Claymore Highway Bar)
+          </p>
+          <p>{SITE.address.street}</p>
           <p>
             {SITE.address.city} - {SITE.address.state}
           </p>

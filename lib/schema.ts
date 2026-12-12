@@ -73,12 +73,7 @@ export function localBusinessSchema() {
     additionalType: "https://schema.org/MusicVenue",
     "@id": `${SITE.url}/#bar`,
     name: SITE.name,
-    alternateName: [
-      "Clay Highway",
-      "Clay Bar Curitiba",
-      "Claymore Highway",
-      "Claymore",
-    ],
+    alternateName: ["Claymore Highway Bar", "Clay Highway", "Clay Bar"],
     description: SITE.description,
     keywords:
       "bar de rock Curitiba, balada rock Curitiba, shows ao vivo Curitiba, noite curitibana, o que fazer em Curitiba",

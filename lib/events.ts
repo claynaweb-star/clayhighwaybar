@@ -1435,7 +1435,7 @@ export const events: ClayEvent[] = [
   },
   {
     id: "summerfest-reggae-a-festa",
-    title: "SUMMERFEST REGGAE — A FESTA",
+    title: "SUMMERFEST REGGAE, A FESTA",
     seoDescription:
       "SUMMERFEST REGGAE no Clay Highway Bar, Curitiba, sábado 23/01/2027, a partir das 17h. Reggae e rock nacional com 4 bandas: tributos a Bob Marley, Natiruts e O Rappa, Banda Mocken e discotecagem.",
     date: "2027-01-23",
@@ -1460,7 +1460,7 @@ export const events: ClayEvent[] = [
     ],
     venue: CLAY_HIGHWAY,
     description:
-      "Se Bob Marley, Armandinho, Natiruts, O Rappa e os melhores reggaes fazem parte da sua vida, não marque nada para 23/01! O verão vai pegar fogo no Clay! ☀️🎸\n\nPrepare-se para uma noite com aquela energia que faz você esquecer da hora, cantar de olhos fechados e querer que a festa nunca acabe!\n\n🌅 No sábado, 23/01, o Clay entra no clima do verão com uma mistura irresistível de reggae, rock nacional e os hits que marcaram gerações!\n\n🔥 4 bandas para fazer essa noite acontecer! Os hits que fizeram história e transformam qualquer noite em uma festa!\n\n🪩 Não é só uma festa. É a trilha sonora dos seus melhores verões ao vivo! Aquelas músicas que você ama. Aquela energia que você sente falta. Uma noite inteira para viver tudo isso!\n\n📅 Sábado, 23 de janeiro, a partir das 17h.\nNão é só show. É Clay!\n📍 Clay Highway Bar — referência em rock e música ao vivo em Curitiba.",
+      "Se Bob Marley, Armandinho, Natiruts, O Rappa e os melhores reggaes fazem parte da sua vida, não marque nada para 23/01! O verão vai pegar fogo no Clay! ☀️🎸\n\nPrepare-se para uma noite com aquela energia que faz você esquecer da hora, cantar de olhos fechados e querer que a festa nunca acabe!\n\n🌅 No sábado, 23/01, o Clay entra no clima do verão com uma mistura irresistível de reggae, rock nacional e os hits que marcaram gerações!\n\n🔥 4 bandas para fazer essa noite acontecer! Os hits que fizeram história e transformam qualquer noite em uma festa!\n\n🪩 Não é só uma festa. É a trilha sonora dos seus melhores verões ao vivo! Aquelas músicas que você ama. Aquela energia que você sente falta. Uma noite inteira para viver tudo isso!\n\n📅 Sábado, 23 de janeiro, a partir das 17h.\nNão é só show. É Clay!\n📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
     ticketFooter: [
       "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
       "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
@@ -1484,7 +1484,7 @@ export const events: ClayEvent[] = [
     lineup: [],
     venue: CLAY_HIGHWAY,
     description:
-      "O réveillon passou, mas a festa não! 🎉 No sábado, 02/01, o Clay abre o ano com o After Réveillon Party, o Baile da Ressaca! 🥂\n\nUma noite inteira de flashbacks dos anos 70, 80, 90 e 2000, para cantar e dançar do começo ao fim. ✨\n\n🎧 Discotecagem e bandas ao vivo comandam a pista com os hits que marcaram gerações.\n\nTraz a galera e vem começar o ano dançando! Não é só show. É Clay! 📍 Clay Highway Bar — Linha Verde (BR-116), 17.253, Capão Raso, Curitiba.",
+      "O réveillon passou, mas a festa não! 🎉 No sábado, 02/01, o Clay abre o ano com o After Réveillon Party, o Baile da Ressaca! 🥂\n\nUma noite inteira de flashbacks dos anos 70, 80, 90 e 2000, para cantar e dançar do começo ao fim. ✨\n\n🎧 Discotecagem e bandas ao vivo comandam a pista com os hits que marcaram gerações.\n\nTraz a galera e vem começar o ano dançando! Não é só show. É Clay! 📍 Clay Highway Bar, Linha Verde (BR-116), 17.253, Capão Raso, Curitiba.",
     policies: [
       {
         title: "Classificação etária",

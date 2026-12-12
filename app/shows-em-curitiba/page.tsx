@@ -9,12 +9,12 @@ import { localBusinessSchema } from "@/lib/schema";
 export const metadata: Metadata = {
   title: { absolute: "Shows em Curitiba ao vivo | Clay Highway Bar" },
   description:
-    "Agenda de shows ao vivo em Curitiba no Clay Highway Bar. Próximos shows de rock, blues e garage, line-ups completos e ingressos pela Sympla ou Meaple.",
+    "Agenda de shows ao vivo em Curitiba no Clay Highway Bar. Próximos shows de bandas cover, tributos, autorais e flashback, line-ups completos e ingressos pela Sympla ou Meaple.",
   alternates: { canonical: "/shows-em-curitiba" },
   openGraph: {
     title: "Shows em Curitiba ao vivo | Clay Highway Bar",
     description:
-      "Próximos shows ao vivo em Curitiba: rock, blues e garage no Clay Highway Bar.",
+      "Próximos shows ao vivo em Curitiba: bandas cover, tributos, autorais, flashback e nu metal no Clay Highway Bar.",
     url: `${SITE.url}/shows-em-curitiba`,
   },
 };
@@ -42,7 +42,8 @@ export default function ShowsEmCuritibaPage() {
             Procurando <strong>shows em Curitiba</strong> pra essa semana? O{" "}
             <strong>Clay Highway Bar</strong> tem{" "}
             <strong>música ao vivo</strong> de sexta a domingo, com uma
-            programação que passa por rock, blues, soul e garage. Toda semana
+            programação de bandas cover, tributos, autorais, flashback, nu metal e
+            rock nacional. Toda semana
             uma banda diferente sobe ao palco na Linha Verde, em Curitiba.
           </p>
           <p>
