@@ -174,6 +174,21 @@ export default function HomePage() {
       {/* DESTAQUES DA SEMANA */}
       <WeekHighlights events={weekHighlights} />
 
+      {/* FOTOS DOS 11 ANOS */}
+      <section className="mx-auto max-w-6xl px-5 pb-16">
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-accent/50 bg-accent-soft/30 px-6 py-8 text-center sm:flex-row sm:text-left">
+          <p className="font-display text-2xl text-white sm:text-3xl">
+            Fotos dos 11 anos do Clay
+          </p>
+          <Link
+            href="/fotos-11-anos"
+            className="glow-accent shrink-0 rounded-xl bg-accent px-8 py-4 text-lg font-bold text-ink transition-colors hover:bg-accent-strong"
+          >
+            Ver as fotos
+          </Link>
+        </div>
+      </section>
+
       {/* ESTRUTURA */}
       <section className="border-y border-border bg-surface/40">
         <div className="mx-auto max-w-6xl px-5 py-16">

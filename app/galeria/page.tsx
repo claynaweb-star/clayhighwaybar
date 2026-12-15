@@ -33,7 +33,16 @@ export default function GaleriaPage() {
         </p>
       </header>
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-2">
+      <div className="mt-10 flex justify-center">
+        <Link
+          href="/fotos-11-anos"
+          className="glow-accent rounded-xl bg-accent px-8 py-4 text-lg font-bold text-ink transition-colors hover:bg-accent-strong"
+        >
+          Fotos dos 11 anos
+        </Link>
+      </div>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link
           href="/fotos/halloween-2026"
           className="group flex items-center gap-4 overflow-hidden rounded-2xl border border-accent/50 bg-surface p-3 transition-colors hover:border-accent sm:p-4"
