@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE.url}/bar-de-rock-curitiba`,
       lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.9,
     },
     // /cardapio NÃO entra: redireciona (301) para o cardápio externo (ola.click).
     // No sitemap só entram URLs que respondem 200 e têm canonical para elas mesmas.

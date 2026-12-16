@@ -12,7 +12,7 @@ const LINKS: { href: string; label: string }[] = [
   { href: "/promocoes", label: "Promoções" },
   { href: "/blog", label: "Blog" },
   { href: "/curitiba-cidade-do-rock", label: "Curitiba cidade do rock" },
-  { href: "/bar-de-rock-curitiba", label: "Sobre" },
+  { href: "/bar-de-rock-curitiba", label: "Bar de rock em Curitiba" },
   { href: "#contato", label: "Contato" },
 ];
 
@@ -44,7 +44,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop: barra horizontal (igual a antes), escondida no celular. */}
-        <nav className="ml-4 hidden items-center gap-4 whitespace-nowrap text-sm md:flex">
+        <nav className="ml-4 hidden items-center gap-4 whitespace-nowrap text-sm lg:flex">
           {LINKS.map((l) =>
             l.href.startsWith("#") ? (
               <a
@@ -73,7 +73,7 @@ export function SiteHeader() {
           aria-label={aberto ? "Fechar menu" : "Abrir menu"}
           aria-expanded={aberto}
           aria-controls="menu-celular"
-          className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border text-fog md:hidden"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border text-fog lg:hidden"
         >
           {aberto ? (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-6 w-6" aria-hidden>
@@ -91,7 +91,7 @@ export function SiteHeader() {
       {aberto && (
         <nav
           id="menu-celular"
-          className="clay-in border-t border-border/70 bg-ink/95 backdrop-blur md:hidden"
+          className="clay-in border-t border-border/70 bg-ink/95 backdrop-blur lg:hidden"
         >
           <ul className="mx-auto max-w-6xl px-3 py-2">
             {LINKS.map((l) => (
