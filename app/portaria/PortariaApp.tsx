@@ -16,6 +16,15 @@ import {
 /** Atualização automática da lista (ms). */
 const INTERVALO_ATUALIZACAO = 30_000;
 
+/** Tentativas da lista antes de mostrar o erro (1 + 2 novas tentativas). */
+const TENTATIVAS = 3;
+/** Espera entre tentativas (ms): 1,5 s e depois 3 s. */
+const ESPERA_MS = 1500;
+
+function esperar(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
 /** Folha de estilo de impressão (A4, fundo branco, letra preta, 12pt). */
 const PRINT_CSS = `
 @media print {
@@ -61,6 +70,10 @@ export function PortariaApp() {
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  // Causa técnica do último erro da lista (letra pequena, sem dados pessoais).
+  const [erroDetalhe, setErroDetalhe] = useState<string | null>(null);
+  // Tentativa em andamento quando a lista falha ("2 de 3").
+  const [tentativa, setTentativa] = useState(0);
   const [agora, setAgora] = useState<Date>(() => new Date());
   const [diag, setDiag] = useState<string[] | null>(null);
   const [diagLoading, setDiagLoading] = useState(false);
@@ -68,6 +81,15 @@ export function PortariaApp() {
   const [confirmandoId, setConfirmandoId] = useState<string | null>(null);
 
   const buscaRef = useRef<HTMLInputElement>(null);
+  // Senha digitada no login (só em memória): se o celular "preencher" a busca
+  // com ela, a busca é limpa na hora.
+  const senhaRef = useRef<string>("");
+  // Evita pedidos da lista em paralelo (cada um entra na fila da planilha).
+  const emAndamentoRef = useRef(false);
+  const pendenteRef = useRef(false);
+  const pedidoRef = useRef(0);
+  const diaAtualRef = useRef(dia);
+  diaAtualRef.current = dia;
 
   // Relógio de 1s para a faixa do topo.
   useEffect(() => {
@@ -79,35 +101,96 @@ export function PortariaApp() {
   const relogio = horaSaoPaulo(agora).label;
   const preco = dia ? precoDoDia(dia) : null;
 
-  /** Carrega a lista do dia selecionado. */
+  /**
+   * Carrega a lista do dia selecionado. Um pedido por vez: se já houver um em
+   * andamento, marca para buscar de novo quando ele terminar. Se falhar, tenta
+   * mais 2 vezes antes de mostrar o erro, e mantém na tela a última lista boa.
+   */
   const carregarLista = useCallback(async () => {
     if (!dia) return;
+    if (emAndamentoRef.current) {
+      pendenteRef.current = true;
+      return;
+    }
+    emAndamentoRef.current = true;
+    const pedido = ++pedidoRef.current;
     setCarregando(true);
+
+    let erroFinal: string | null = null;
+    let detalheFinal: string | null = null;
     try {
-      const res = await fetch("/api/portaria/lista", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: dia }),
-        cache: "no-store",
-      });
-      if (res.status === 401) {
-        setAutenticado(false);
-        return;
+      for (let i = 1; i <= TENTATIVAS; i++) {
+        setTentativa(i > 1 ? i : 0);
+        let res: Response;
+        try {
+          res = await fetch("/api/portaria/lista", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: dia }),
+            cache: "no-store",
+            credentials: "same-origin",
+          });
+        } catch (e) {
+          erroFinal = "Falha de conexao.";
+          detalheFinal = `sem resposta do site (${e instanceof Error ? e.message : "rede"})`;
+          if (i < TENTATIVAS) await esperar(ESPERA_MS * i);
+          continue;
+        }
+        // Resposta de um dia que já foi trocado na tela: ignora.
+        if (pedido !== pedidoRef.current || dia !== diaAtualRef.current) return;
+        if (res.status === 401) {
+          setAutenticado(false);
+          return;
+        }
+        // Qualquer resposta que não seja 401 prova que a sessão vale: sai da
+        // tela "Carregando..." mesmo se a lista falhar (antes ficava presa).
+        setAutenticado(true);
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          lista?: ListItem[];
+          error?: string;
+          detalhe?: string;
+          dias?: string[];
+        } | null;
+        if (res.ok && data?.ok) {
+          setAutenticado(true);
+          setErro(null);
+          setErroDetalhe(null);
+          setLista(Array.isArray(data.lista) ? data.lista : []);
+          return;
+        }
+        // Dia que o servidor não aceita (relógio/fuso do celular diferente):
+        // pula para o primeiro dia válido do servidor, sem contar tentativa.
+        if (res.status === 400 && data?.dias?.length && !data.dias.includes(dia)) {
+          setDia(data.dias[0]);
+          return;
+        }
+        erroFinal = data?.error ?? "Nao foi possivel carregar a lista.";
+        detalheFinal =
+          data?.detalhe ??
+          (data ? `resposta HTTP ${res.status}` : `resposta HTTP ${res.status} do site (nao veio JSON)`);
+        if (res.status === 400) break; // erro do pedido: repetir não resolve
+        if (i < TENTATIVAS) await esperar(ESPERA_MS * i);
       }
-      const data = await res.json();
-      if (!res.ok || !data?.ok) {
-        setErro(data?.error ?? "Nao foi possivel carregar a lista.");
-        return;
+      if (pedido === pedidoRef.current && dia === diaAtualRef.current) {
+        setAutenticado((a) => (a === null ? true : a));
+        setErro(erroFinal ?? "Nao foi possivel carregar a lista.");
+        setErroDetalhe(detalheFinal);
       }
-      setAutenticado(true);
-      setErro(null);
-      setLista(Array.isArray(data.lista) ? data.lista : []);
-    } catch {
-      setErro("Falha de conexao. Tente de novo.");
     } finally {
+      emAndamentoRef.current = false;
+      setTentativa(0);
       setCarregando(false);
+      if (pendenteRef.current) {
+        pendenteRef.current = false;
+        // Busca de novo com o estado mais recente (ex.: depois de liberar alguém).
+        setTimeout(() => carregarListaRef.current?.(), 0);
+      }
     }
   }, [dia]);
+
+  const carregarListaRef = useRef<(() => void) | null>(null);
+  carregarListaRef.current = carregarLista;
 
   // Primeira carga e recarga ao trocar de dia.
   useEffect(() => {
@@ -131,10 +214,23 @@ export function PortariaApp() {
     };
   }, [autenticado, carregarLista]);
 
-  // Foco automático no campo de busca ao ficar pronto.
+  // Ao entrar: busca sempre começa vazia. Foco automático só no computador
+  // (no celular o foco abre o teclado com a sugestão da senha salva).
   useEffect(() => {
-    if (autenticado) buscaRef.current?.focus();
+    if (!autenticado) return;
+    setBusca("");
+    if (buscaRef.current) buscaRef.current.value = "";
+    if (window.matchMedia("(pointer: fine)").matches) buscaRef.current?.focus();
   }, [autenticado]);
+
+  /** Muda a busca, recusando o preenchimento automático com a senha. */
+  function mudarBusca(valor: string) {
+    if (senhaRef.current && valor.trim() === senhaRef.current) {
+      setBusca("");
+      return;
+    }
+    setBusca(valor);
+  }
 
   const filtrada = useMemo(() => {
     const termo = normalizar(busca.trim());
@@ -241,7 +337,17 @@ export function PortariaApp() {
   }
 
   if (!autenticado) {
-    return <TelaSenha aoEntrar={() => carregarLista()} />;
+    return (
+      <TelaSenha
+        aoEntrar={(senha) => {
+          senhaRef.current = senha.trim();
+          setBusca("");
+          // Vai direto para a tela da lista ("Carregando lista...").
+          setAutenticado(true);
+          carregarLista();
+        }}
+      />
+    );
   }
 
   // ---- FAIXA DO TOPO (muda de cor conforme a situação do dia) --------------
@@ -377,12 +483,20 @@ export function PortariaApp() {
               <input
                 ref={buscaRef}
                 type="search"
+                name="busca-portaria"
+                id="busca-portaria"
                 inputMode="search"
                 autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-1p-ignore
+                data-lpignore="true"
+                data-form-type="other"
                 enterKeyHint="search"
                 placeholder="Buscar por nome ou telefone"
                 value={busca}
-                onChange={(e) => setBusca(e.target.value)}
+                onChange={(e) => mudarBusca(e.target.value)}
                 className="mt-4 min-h-[56px] w-full rounded-xl border border-border bg-surface px-4 text-xl text-fog placeholder:text-muted focus:border-accent focus:outline-none"
               />
 
@@ -395,10 +509,29 @@ export function PortariaApp() {
                 Imprimir lista
               </button>
 
-              {erro ? (
-                <p className="mt-3 rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-200">
-                  {erro}
+              {tentativa > 1 ? (
+                <p className="mt-3 text-sm text-yellow-200">
+                  A lista demorou. Tentando de novo ({tentativa} de {TENTATIVAS})...
                 </p>
+              ) : null}
+
+              {erro ? (
+                <div className="mt-3 rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-200">
+                  <p>{erro}</p>
+                  {erroDetalhe ? (
+                    <p className="mt-1 break-words text-xs text-red-300/80">
+                      Erro: {erroDetalhe}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => carregarLista()}
+                    disabled={carregando}
+                    className="mt-2 min-h-[44px] rounded-lg border border-red-600 px-4 font-bold text-red-100 disabled:opacity-50"
+                  >
+                    {carregando ? "Carregando..." : "Tentar de novo"}
+                  </button>
+                </div>
               ) : null}
 
               {/* Lista */}
@@ -531,12 +664,12 @@ export function PortariaApp() {
                 })}
               </ul>
 
-              {filtrada.length === 0 ? (
+              {filtrada.length === 0 && !(erro && lista.length === 0 && !carregando) ? (
                 <p className="mt-8 text-center text-muted">
-                  {carregando
-                    ? "Carregando lista..."
-                    : busca
-                      ? "Ninguem encontrado com esse termo."
+                  {busca && lista.length > 0
+                    ? "Ninguem encontrado com esse termo."
+                    : carregando
+                      ? "Carregando lista..."
                       : "Nenhum nome na lista ainda."}
                 </p>
               ) : null}
@@ -565,7 +698,7 @@ export function PortariaApp() {
 }
 
 /** Tela inicial: só o campo de senha. */
-function TelaSenha({ aoEntrar }: { aoEntrar: () => void }) {
+function TelaSenha({ aoEntrar }: { aoEntrar: (senha: string) => void }) {
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -583,7 +716,9 @@ function TelaSenha({ aoEntrar }: { aoEntrar: () => void }) {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.ok) {
-        aoEntrar();
+        const usada = senha;
+        setSenha("");
+        aoEntrar(usada);
         return;
       }
       setErro(data?.error ?? "Senha incorreta.");
@@ -601,8 +736,20 @@ function TelaSenha({ aoEntrar }: { aoEntrar: () => void }) {
         <p className="mt-1 text-sm text-muted">
           Acesso da equipe. Digite a senha.
         </p>
+        {/* Usuário fixo e escondido: o gerenciador de senhas do celular guarda
+            a senha junto deste campo, e não do campo de busca da lista. */}
+        <input
+          type="text"
+          name="username"
+          autoComplete="username"
+          value="portaria"
+          readOnly
+          hidden
+        />
         <input
           type="password"
+          name="password"
+          id="senha-portaria"
           autoFocus
           autoComplete="current-password"
           value={senha}
