@@ -18,8 +18,12 @@ const INTERVALO_ATUALIZACAO = 30_000;
 
 /** Tentativas da lista antes de mostrar o erro (1 + 2 novas tentativas). */
 const TENTATIVAS = 3;
-/** Espera entre tentativas (ms): 1,5 s e depois 3 s. */
-const ESPERA_MS = 1500;
+/** Espera entre tentativas (ms): 1 s e depois 2 s. */
+const ESPERA_MS = 1000;
+/** Tempo limite de cada tentativa (o servidor do site corta em 10 s). */
+const TIMEOUT_TENTATIVA_MS = 10_500;
+/** Tempo máximo até mostrar o erro e o botão "Tentar de novo". */
+const LIMITE_TOTAL_MS = 15_000;
 
 function esperar(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -88,6 +92,9 @@ export function PortariaApp() {
   const emAndamentoRef = useRef(false);
   const pendenteRef = useRef(false);
   const pedidoRef = useRef(0);
+  const inicioRef = useRef(0);
+  const diaEmAndamentoRef = useRef("");
+  const abortRef = useRef<AbortController | null>(null);
   const diaAtualRef = useRef(dia);
   diaAtualRef.current = dia;
 
@@ -104,24 +111,54 @@ export function PortariaApp() {
   /**
    * Carrega a lista do dia selecionado. Um pedido por vez: se já houver um em
    * andamento, marca para buscar de novo quando ele terminar. Se falhar, tenta
-   * mais 2 vezes antes de mostrar o erro, e mantém na tela a última lista boa.
+   * de novo (até 3 vezes) e, no máximo em LIMITE_TOTAL_MS, mostra o erro e o
+   * botão "Tentar de novo", mantendo na tela a última lista boa.
+   *
+   * Cada tentativa tem tempo limite próprio (AbortController): no iPhone um
+   * pedido pode ficar "pendurado" para sempre (tela bloqueada, troca de app,
+   * rede móvel) e, sem limite, a trava de um-pedido-por-vez prendia a tela em
+   * "Carregando lista..." sem erro.
    */
-  const carregarLista = useCallback(async () => {
+  const carregarLista = useCallback(async (opcoes?: { auto?: boolean; forcar?: boolean }) => {
     if (!dia) return;
     if (emAndamentoRef.current) {
-      pendenteRef.current = true;
-      return;
+      const travado = Date.now() - inicioRef.current > LIMITE_TOTAL_MS + 5000;
+      const outroDia = diaEmAndamentoRef.current !== dia;
+      if (!travado && !outroDia && !opcoes?.forcar) {
+        // Atualização automática não acumula: a próxima vem em 30 s.
+        if (!opcoes?.auto) pendenteRef.current = true;
+        return;
+      }
+      // Pedido velho (preso ou de outro dia): cancela e começa um novo.
+      abortRef.current?.abort();
     }
     emAndamentoRef.current = true;
+    diaEmAndamentoRef.current = dia;
+    inicioRef.current = Date.now();
+    const inicio = inicioRef.current;
     const pedido = ++pedidoRef.current;
+    const atual = () => pedido === pedidoRef.current && dia === diaAtualRef.current;
     setCarregando(true);
 
     let erroFinal: string | null = null;
     let detalheFinal: string | null = null;
     try {
       for (let i = 1; i <= TENTATIVAS; i++) {
-        setTentativa(i > 1 ? i : 0);
-        let res: Response;
+        const restante = LIMITE_TOTAL_MS - (Date.now() - inicio);
+        if (restante < 2500) break;
+        if (atual()) setTentativa(i > 1 ? i : 0);
+        const limite = Math.min(TIMEOUT_TENTATIVA_MS, restante);
+        const ctrl = new AbortController();
+        abortRef.current = ctrl;
+        const timer = setTimeout(() => ctrl.abort(), limite);
+        let res: Response | null = null;
+        let data: {
+          ok?: boolean;
+          lista?: ListItem[];
+          error?: string;
+          detalhe?: string;
+          dias?: string[];
+        } | null = null;
         try {
           res = await fetch("/api/portaria/lista", {
             method: "POST",
@@ -129,67 +166,69 @@ export function PortariaApp() {
             body: JSON.stringify({ data: dia }),
             cache: "no-store",
             credentials: "same-origin",
+            signal: ctrl.signal,
           });
+          if (res.status !== 401) data = await res.json().catch(() => null);
         } catch (e) {
-          erroFinal = "Falha de conexao.";
-          detalheFinal = `sem resposta do site (${e instanceof Error ? e.message : "rede"})`;
-          if (i < TENTATIVAS) await esperar(ESPERA_MS * i);
-          continue;
+          if (!atual()) return; // cancelado por um pedido mais novo
+          erroFinal = "Nao foi possivel carregar a lista.";
+          detalheFinal = ctrl.signal.aborted
+            ? `o site nao respondeu em ${Math.round(limite / 1000)} s (tentativa ${i})`
+            : `sem resposta do site (${e instanceof Error ? e.message : "rede"})`;
+          res = null;
+        } finally {
+          clearTimeout(timer);
         }
-        // Resposta de um dia que já foi trocado na tela: ignora.
-        if (pedido !== pedidoRef.current || dia !== diaAtualRef.current) return;
-        if (res.status === 401) {
-          setAutenticado(false);
-          return;
-        }
-        // Qualquer resposta que não seja 401 prova que a sessão vale: sai da
-        // tela "Carregando..." mesmo se a lista falhar (antes ficava presa).
-        setAutenticado(true);
-        const data = (await res.json().catch(() => null)) as {
-          ok?: boolean;
-          lista?: ListItem[];
-          error?: string;
-          detalhe?: string;
-          dias?: string[];
-        } | null;
-        if (res.ok && data?.ok) {
+        if (!atual()) return; // resposta de um dia que já foi trocado: ignora
+        if (res) {
+          if (res.status === 401) {
+            setAutenticado(false);
+            return;
+          }
+          // Qualquer resposta que não seja 401 prova que a sessão vale.
           setAutenticado(true);
-          setErro(null);
-          setErroDetalhe(null);
-          setLista(Array.isArray(data.lista) ? data.lista : []);
-          return;
+          if (res.ok && data?.ok) {
+            setErro(null);
+            setErroDetalhe(null);
+            setLista(Array.isArray(data.lista) ? data.lista : []);
+            return;
+          }
+          // Dia que o servidor não aceita (relógio/fuso do celular diferente):
+          // pula para o primeiro dia válido do servidor.
+          if (res.status === 400 && data?.dias?.length && !data.dias.includes(dia)) {
+            setDia(data.dias[0]);
+            return;
+          }
+          erroFinal = data?.error ?? "Nao foi possivel carregar a lista.";
+          detalheFinal =
+            data?.detalhe ??
+            `resposta HTTP ${res.status} do site${data ? "" : " (nao veio JSON)"}`;
+          if (res.status === 400) break; // erro do pedido: repetir não resolve
         }
-        // Dia que o servidor não aceita (relógio/fuso do celular diferente):
-        // pula para o primeiro dia válido do servidor, sem contar tentativa.
-        if (res.status === 400 && data?.dias?.length && !data.dias.includes(dia)) {
-          setDia(data.dias[0]);
-          return;
-        }
-        erroFinal = data?.error ?? "Nao foi possivel carregar a lista.";
-        detalheFinal =
-          data?.detalhe ??
-          (data ? `resposta HTTP ${res.status}` : `resposta HTTP ${res.status} do site (nao veio JSON)`);
-        if (res.status === 400) break; // erro do pedido: repetir não resolve
         if (i < TENTATIVAS) await esperar(ESPERA_MS * i);
       }
-      if (pedido === pedidoRef.current && dia === diaAtualRef.current) {
+      if (atual()) {
         setAutenticado((a) => (a === null ? true : a));
         setErro(erroFinal ?? "Nao foi possivel carregar a lista.");
-        setErroDetalhe(detalheFinal);
+        setErroDetalhe(
+          `${detalheFinal ?? "tempo esgotado"} · ${horaSaoPaulo(new Date()).label}`,
+        );
       }
     } finally {
-      emAndamentoRef.current = false;
-      setTentativa(0);
-      setCarregando(false);
-      if (pendenteRef.current) {
-        pendenteRef.current = false;
-        // Busca de novo com o estado mais recente (ex.: depois de liberar alguém).
-        setTimeout(() => carregarListaRef.current?.(), 0);
+      if (pedido === pedidoRef.current) {
+        emAndamentoRef.current = false;
+        setTentativa(0);
+        setCarregando(false);
+        if (pendenteRef.current) {
+          pendenteRef.current = false;
+          // Busca de novo com o estado mais recente (ex.: depois de liberar alguém).
+          setTimeout(() => carregarListaRef.current?.(), 0);
+        }
       }
     }
   }, [dia]);
 
-  const carregarListaRef = useRef<(() => void) | null>(null);
+  const carregarListaRef = useRef<((opcoes?: { auto?: boolean; forcar?: boolean }) => void) | null>(null);
   carregarListaRef.current = carregarLista;
 
   // Primeira carga e recarga ao trocar de dia.
@@ -201,11 +240,11 @@ export function PortariaApp() {
   useEffect(() => {
     if (!autenticado) return;
     const tick = () => {
-      if (document.visibilityState === "visible") carregarLista();
+      if (document.visibilityState === "visible") carregarLista({ auto: true });
     };
     const t = setInterval(tick, INTERVALO_ATUALIZACAO);
     const onVis = () => {
-      if (document.visibilityState === "visible") carregarLista();
+      if (document.visibilityState === "visible") carregarLista({ forcar: true }); // volta ao app: recomeça (o iPhone pode ter deixado o pedido pendurado)
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -525,11 +564,10 @@ export function PortariaApp() {
                   ) : null}
                   <button
                     type="button"
-                    onClick={() => carregarLista()}
-                    disabled={carregando}
-                    className="mt-2 min-h-[44px] rounded-lg border border-red-600 px-4 font-bold text-red-100 disabled:opacity-50"
+                    onClick={() => carregarLista({ forcar: true })}
+                    className="mt-2 min-h-[44px] rounded-lg border border-red-600 px-4 font-bold text-red-100"
                   >
-                    {carregando ? "Carregando..." : "Tentar de novo"}
+                    Tentar de novo
                   </button>
                 </div>
               ) : null}
