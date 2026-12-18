@@ -83,6 +83,8 @@ function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   if (d.token !== TOKEN) return text_('forbidden');
   if (d.action === 'ping') return text_('pong');
+  // Lista da portaria: leitura rapida, SEM esperar a trava geral (so le).
+  if (d.action === 'list') return text_(JSON.stringify(listRapido_(d)));
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -261,6 +263,99 @@ function list_(d) {
     return a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' });
   });
   return out;
+}
+
+/**
+ * Lista da portaria, versao RAPIDA (usada pelo doPost).
+ * - Nao espera a trava geral (LockService): so le a planilha.
+ * - Le so a aba do dia (colunas A a J) e, da aba Quiz, so as colunas C a P,
+ *   uma unica vez (a versao antiga lia a aba Quiz inteira duas vezes).
+ * - So pega a trava (no maximo 5 s) quando falta incluir um vencedor do Quiz
+ *   na lista do dia, o que e raro. Se nao conseguir, devolve a lista assim
+ *   mesmo e o vencedor entra no proximo pedido.
+ */
+function listRapido_(d) {
+  if (!dataValida_(d.data)) return [];
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // Aba Quiz: colunas C..P (14 colunas). Indices: 0 Nome, 1 Telefone,
+  // 5 Codigo, 6 Validade, 8 Status, 13 Usado dia.
+  var shQ = ss.getSheetByName('Quiz');
+  var quiz = [];
+  if (shQ && shQ.getLastRow() > 1) {
+    quiz = shQ.getRange(2, 3, shQ.getLastRow() - 1, 14).getValues();
+  }
+  var hoje = todayISO_();
+  var estados = {};
+  var pendentes = [];
+  for (var i = 0; i < quiz.length; i++) {
+    var codigo = String(quiz[i][5] || '');
+    if (!codigo) continue;
+    var status = String(quiz[i][8] || '');
+    estados[codigo.toUpperCase()] = { status: status, usadoDia: diaISO_(quiz[i][13]) };
+    if (status !== 'pendente') continue;
+    var val = diaISO_(quiz[i][6]);
+    if (val && (val < hoje || d.data > val)) continue; // fora da validade
+    pendentes.push({ codigo: codigo, telefone: digits_(quiz[i][1]) });
+  }
+
+  var sh = ss.getSheetByName(nomeAbaDia_(d.data));
+  var rows = lerAbaDia_(sh);
+
+  // Falta algum vencedor pendente nesta lista? (raro: so ai precisa escrever)
+  var falta = false;
+  if (pendentes.length > 0) {
+    var porTelefone = {};
+    for (var j = 0; j < rows.length; j++) porTelefone[digits_(rows[j][4])] = rows[j];
+    for (var k = 0; k < pendentes.length && !falta; k++) {
+      var linha = porTelefone[pendentes[k].telefone];
+      if (!linha || String(linha[9] || '') === '') falta = true;
+    }
+  }
+  if (falta) {
+    var lock = LockService.getScriptLock();
+    if (lock.tryLock(5000)) {
+      try {
+        quizGarantirVencedores_(ss, d.data);
+        sh = ss.getSheetByName(nomeAbaDia_(d.data));
+        rows = lerAbaDia_(sh);
+      } finally {
+        lock.releaseLock();
+      }
+    }
+  }
+
+  var out = [];
+  for (var r = 0; r < rows.length; r++) {
+    var row = rows[r];
+    if (!row[0] && !row[2]) continue; // linha vazia
+    var codigoUp = String(row[9] || '').toUpperCase();
+    var est = codigoUp ? estados[codigoUp] : null;
+    var usado = !!(est && est.status === 'usado');
+    out.push({
+      id: String(row[0]),
+      nome: String(row[2]),
+      telefone: String(row[4]),
+      entrou: String(row[6]) === 'sim',
+      hora: String(row[7] || ''),
+      premioQuiz: String(row[8] || ''),
+      codigoQuiz: String(row[9] || ''),
+      premioUsado: usado,
+      premioUsadoData: usado && est.usadoDia ? shortBR_(est.usadoDia) : ''
+    });
+  }
+  out.sort(function (a, b) {
+    return a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' });
+  });
+  return out;
+}
+
+/** Linhas de dados da aba do dia (colunas A a J), sem o cabecalho. */
+function lerAbaDia_(sh) {
+  if (!sh) return [];
+  var n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 10).getValues();
 }
 
 function checkin_(d) {

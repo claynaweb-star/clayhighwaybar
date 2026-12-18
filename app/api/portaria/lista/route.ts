@@ -10,6 +10,8 @@ import {
 import { diasDaPortaria } from "@/lib/nome-na-lista";
 
 export const dynamic = "force-dynamic";
+// Tempo máximo da função (segundos): a lista espera a planilha por até 25 s.
+export const maxDuration = 26;
 
 const SEM_CACHE = { "Cache-Control": "no-store" };
 
@@ -57,7 +59,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const resultado = await callListaWebhook({ action: "list", data });
+  // A planilha pode demorar: espera até 25 s (a função da Netlify aguenta 26 s).
+  const resultado = await callListaWebhook(
+    { action: "list", data },
+    { timeoutMs: 25_000 },
+  );
 
   if (!resultado.ok) {
     logWebhookFailure("list", resultado.cause);

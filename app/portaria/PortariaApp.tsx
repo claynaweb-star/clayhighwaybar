@@ -20,10 +20,56 @@ const INTERVALO_ATUALIZACAO = 30_000;
 const TENTATIVAS = 3;
 /** Espera entre tentativas (ms): 1 s e depois 2 s. */
 const ESPERA_MS = 1000;
-/** Tempo limite de cada tentativa (o servidor do site corta em 10 s). */
-const TIMEOUT_TENTATIVA_MS = 10_500;
-/** Tempo máximo até mostrar o erro e o botão "Tentar de novo". */
-const LIMITE_TOTAL_MS = 15_000;
+/** Tempo limite de cada tentativa (a rota espera a planilha por até 25 s). */
+const TIMEOUT_TENTATIVA_MS = 25_000;
+/** Tempo máximo das 3 tentativas juntas, até mostrar o erro e "Tentar de novo". */
+const LIMITE_TOTAL_MS = 80_000;
+
+/**
+ * Última lista de cada dia guardada no próprio celular (localStorage), para a
+ * portaria abrir na hora mesmo quando a planilha demora. Vale por 12 h (o mesmo
+ * prazo da sessão) e só para os dias da portaria; o resto é apagado.
+ */
+const CACHE_PREFIXO = "portaria-lista:";
+const CACHE_VALIDADE_MS = 12 * 60 * 60 * 1000;
+
+type ListaSalva = { salvoEm: number; lista: ListItem[] };
+
+function lerCache(dia: string): ListaSalva | null {
+  try {
+    const bruto = window.localStorage.getItem(CACHE_PREFIXO + dia);
+    if (!bruto) return null;
+    const c = JSON.parse(bruto) as ListaSalva;
+    if (!c || !Array.isArray(c.lista) || typeof c.salvoEm !== "number") return null;
+    if (Date.now() - c.salvoEm > CACHE_VALIDADE_MS) return null;
+    return c;
+  } catch {
+    return null;
+  }
+}
+
+function salvarCache(dia: string, c: ListaSalva) {
+  try {
+    window.localStorage.setItem(CACHE_PREFIXO + dia, JSON.stringify(c));
+  } catch {
+    // sem espaço ou modo privado: segue sem guardar
+  }
+}
+
+/** Apaga listas guardadas de dias que já saíram da portaria ou vencidas. */
+function limparCacheAntigo(diasValidos: string[]) {
+  try {
+    const ls = window.localStorage;
+    for (let i = ls.length - 1; i >= 0; i--) {
+      const k = ls.key(i);
+      if (!k || !k.startsWith(CACHE_PREFIXO)) continue;
+      const dia = k.slice(CACHE_PREFIXO.length);
+      if (!diasValidos.includes(dia) || !lerCache(dia)) ls.removeItem(k);
+    }
+  } catch {
+    // ignora
+  }
+}
 
 function esperar(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -71,6 +117,10 @@ export function PortariaApp() {
   const [autenticado, setAutenticado] = useState<boolean | null>(null);
   const [dia, setDia] = useState<string>(() => diaPadraoDaPortaria() ?? "");
   const [lista, setLista] = useState<ListItem[]>([]);
+  // Hora em que a lista na tela veio da planilha (null = nada guardado ainda).
+  const [salvoEm, setSalvoEm] = useState<number | null>(null);
+  // Dia a que a lista na tela pertence (só guarda no celular se bater).
+  const listaDiaRef = useRef<string | null>(null);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -190,7 +240,12 @@ export function PortariaApp() {
           if (res.ok && data?.ok) {
             setErro(null);
             setErroDetalhe(null);
-            setLista(Array.isArray(data.lista) ? data.lista : []);
+            const nova = Array.isArray(data.lista) ? data.lista : [];
+            const quando = Date.now();
+            listaDiaRef.current = dia;
+            setSalvoEm(quando);
+            setLista(nova);
+            salvarCache(dia, { salvoEm: quando, lista: nova });
             return;
           }
           // Dia que o servidor não aceita (relógio/fuso do celular diferente):
@@ -230,6 +285,32 @@ export function PortariaApp() {
 
   const carregarListaRef = useRef<((opcoes?: { auto?: boolean; forcar?: boolean }) => void) | null>(null);
   carregarListaRef.current = carregarLista;
+
+  // Ao abrir ou trocar de dia: mostra na hora a última lista guardada no
+  // celular (se houver); a lista nova da planilha entra por cima quando chegar.
+  useEffect(() => {
+    if (!dia) return;
+    limparCacheAntigo(diasPortaria.map((d) => d.data));
+    const c = lerCache(dia);
+    if (c) {
+      listaDiaRef.current = dia;
+      setLista(c.lista);
+      setSalvoEm(c.salvoEm);
+      // Este celular já entrou antes: abre a tela da lista sem esperar. Se a
+      // sessão tiver vencido, a resposta 401 volta para a senha.
+      setAutenticado((a) => (a === null ? true : a));
+    } else {
+      listaDiaRef.current = null;
+      setLista([]);
+      setSalvoEm(null);
+    }
+  }, [dia, diasPortaria]);
+
+  // Liberações feitas na tela também ficam guardadas no celular.
+  useEffect(() => {
+    if (!dia || listaDiaRef.current !== dia || salvoEm == null) return;
+    salvarCache(dia, { salvoEm, lista });
+  }, [lista, dia, salvoEm]);
 
   // Primeira carga e recarga ao trocar de dia.
   useEffect(() => {
@@ -547,6 +628,14 @@ export function PortariaApp() {
               >
                 Imprimir lista
               </button>
+
+              {salvoEm != null && (carregando || erro) ? (
+                <p className="mt-3 text-sm text-muted">
+                  Mostrando a lista salva às{" "}
+                  {horaSaoPaulo(new Date(salvoEm)).label.slice(0, 5)}.{" "}
+                  {carregando ? "Atualizando..." : ""}
+                </p>
+              ) : null}
 
               {tentativa > 1 ? (
                 <p className="mt-3 text-sm text-yellow-200">
