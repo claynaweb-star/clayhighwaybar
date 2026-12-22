@@ -24,6 +24,7 @@ export type Plataforma =
   | "Pensa no Evento"
   | "Blueticket"
   | "Articket"
+  | "Ticketmaster"
   | "Bandas"
   | "Gratuito";
 
@@ -184,6 +185,7 @@ const PLATAFORMA_URL: Record<Exclude<Plataforma, "Bandas" | "Gratuito">, string>
   "Pensa no Evento": "https://www.pensanoevento.com.br",
   Blueticket: "https://www.blueticket.com.br",
   Articket: "https://www.articket.com.br",
+  Ticketmaster: "https://www.ticketmaster.com.br",
 };
 
 export const events: ClayEvent[] = [
@@ -577,7 +579,7 @@ export const events: ClayEvent[] = [
     time: "20:00",
     ocultarHorario: true,
     genre: "Flashback anos 80, 90 e 2000",
-    banner: "/after-christmas-flashbacks-clay-highway-bar-26-12.jfif",
+    banner: "/after-christmas-flashbacks-clay-highway-bar-26-12-2026.jpg",
     bannerAlt:
       "After Christmas Flashbacks no Clay Highway Bar, balada de flashback em Curitiba no dia 26/12",
     plataforma: "Meaple",
@@ -1493,6 +1495,232 @@ export const events: ClayEvent[] = [
       {
         title: "Cancelamento de pedidos pagos",
         text: "Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
+  {
+    id: "in-concert-hits-entrada-free-03-01",
+    title: "In Concert Hits, Domingo com Entrada Free",
+    tituloSeo:
+      "In Concert Hits, Hits do Rock com Entrada Free em Curitiba | Clay Highway Bar",
+    seoDescription:
+      "In Concert Hits no Clay Highway Bar, Curitiba, domingo 03/01/2027. Hits do rock com Bon Jovi, Roxette, Madonna, AC/DC, Depeche Mode e Queen, estreia da banda no Clay. Entrada free.",
+    date: "2027-01-03",
+    time: "19:00",
+    horaFim: "23:00",
+    ocultarHorario: true,
+    genre: "Hits do rock",
+    banner: "/in-concert-hits-entrada-free-clay-highway-bar-03-01-2027.jpg",
+    bannerAlt:
+      "Arte do In Concert Hits no Clay Highway Bar em Curitiba, domingo 03/01 com hits do rock e entrada free",
+    plataforma: "Gratuito",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/inconcert",
+    freeBadge: "ENTRADA FREE",
+    freeCta: "Garantir entrada free",
+    lineup: [{ name: "In Concert Hits" }],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Domingo, 03/01, tem os melhores hits do rock no Clay, com estreia de banda no palco! 🎸 A In Concert Hits toca Bon Jovi, Roxette, Madonna, Cyndi Lauper, AC/DC, Depeche Mode, Queen e muitos outros hits que marcaram época.\n\nE o melhor: a entrada é free! Garanta sua entrada pelo link.\n\nNão é só show. É Clay! 📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos acompanhados por um dos pais, com documentos dos pais e do menor, ou com autorização por escrito de um dos pais assinada no gov.",
+      },
+    ],
+  },
+  {
+    id: "sexta-grunge-08-01",
+    title: "Sexta Grunge, Nirvana, Alice in Chains e Foo Fighters Tributos",
+    tituloSeo:
+      "Sexta Grunge, Tributos Nirvana, Alice in Chains e Foo Fighters em Curitiba | Clay Highway Bar",
+    seoDescription:
+      "Sexta Grunge no Clay Highway Bar, Curitiba, sexta 08/01/2027. Três tributos: Nirvana e Alice in Chains com a Banda Rock Seattle e Foo Fighters com a Banda Breakout.",
+    publishedAt: "2026-12-09",
+    date: "2027-01-08",
+    time: "20:00",
+    ocultarHorario: true,
+    genre: "Grunge / Tributos",
+    banner: "/sexta-grunge-nirvana-alice-in-chains-foo-fighters-tributo-clay-highway-bar-08-01-2027.jpg",
+    bannerAlt:
+      "Arte da Sexta Grunge no Clay Highway Bar em Curitiba, 08/01, tributos a Nirvana, Alice in Chains e Foo Fighters",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/sextagrunge",
+    lineup: [
+      { name: "Banda Rock Seattle", role: "Nirvana e Alice in Chains Tributos" },
+      { name: "Banda Breakout", role: "Foo Fighters Tributo" },
+    ],
+    setlist: ["Nirvana", "Alice in Chains", "Foo Fighters"],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Três tributos. Três gigantes do rock. Uma noite para cantar no volume máximo! 🎸 Se Nirvana, Alice in Chains e Foo Fighters fizeram parte da sua vida, essa sexta, 08/01, é obrigatória.\n\n🔥 Nirvana Tributo, Banda Rock Seattle: Smells Like Teen Spirit, Come As You Are, Lithium, In Bloom e muito mais.\n\n🔥 Alice in Chains Tributo, Banda Rock Seattle: Man in the Box, Would?, Rooster, Down in a Hole e outros clássicos.\n\n🔥 Foo Fighters Tributo, Banda Breakout: Everlong, The Pretender, Best of You, Learn to Fly e muito mais.\n\nTem lista VIP com desconto para pagamento na entrada da casa: é só colocar o nome na lista pelo site do Clay.\n\n📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos acompanhados por um dos pais, com documentos dos pais e do menor, ou com autorização por escrito de um dos pais assinada no gov.",
+      },
+      {
+        title: "Cancelamento de pedidos pagos",
+        text: "Feito diretamente na plataforma Meaple. Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
+  {
+    id: "os-monstros-do-rock-16-01",
+    title: "Os Monstros do Rock, Judas Priest, Iron Maiden e AC/DC Covers",
+    tituloSeo:
+      "Os Monstros do Rock, Covers de Judas Priest, Iron Maiden e AC/DC em Curitiba | Clay Highway Bar",
+    seoDescription:
+      "Os Monstros do Rock no Clay Highway Bar, Curitiba, sábado 16/01/2027. The Metal Beasts (Judas Priest), Made in CWB (Iron Maiden cover) e Motormouse (AC/DC cover).",
+    publishedAt: "2026-12-09",
+    date: "2027-01-16",
+    time: "20:00",
+    ocultarHorario: true,
+    genre: "Heavy metal / Tributos",
+    banner: "/os-monstros-do-rock-judas-priest-iron-maiden-acdc-cover-clay-highway-bar-16-01-2027.jpg",
+    bannerAlt:
+      "Arte de Os Monstros do Rock no Clay Highway Bar em Curitiba, 16/01, covers de Judas Priest, Iron Maiden e AC/DC",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/sabadorock",
+    lineup: [
+      { name: "The Metal Beasts", role: "Judas Priest" },
+      { name: "Made in CWB", role: "Iron Maiden Cover" },
+      { name: "Motormouse", role: "AC/DC Cover" },
+    ],
+    setlist: ["Judas Priest", "Iron Maiden", "AC/DC"],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Os monstros do rock vão fazer o Clay tremer! 🤘 No sábado, 16/01, são três tributos explosivos e três gigantes da história do rock na mesma noite: Iron Maiden, Judas Priest e AC/DC.\n\n⚡ The Metal Beasts, Judas Priest\n⚡ Made in CWB, Iron Maiden Cover\n⚡ Motormouse, AC/DC Cover\n\nImagine o Clay inteiro cantando Fear of the Dark, vibrando com Painkiller e explodindo com Thunderstruck! Não é só uma festa. É uma noite com os maiores hinos do rock ao vivo.\n\nTem lista VIP com desconto para pagamento na entrada da casa: é só colocar o nome na lista pelo site do Clay.\n\nNão é só show. É Clay! 📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos acompanhados por um dos pais, com documentos dos pais e do menor, ou com autorização por escrito de um dos pais assinada no gov.",
+      },
+      {
+        title: "Cancelamento de pedidos pagos",
+        text: "Feito diretamente na plataforma Meaple. Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
+  {
+    id: "grito-de-carnaval-flashbacks-30-01",
+    title: "Grito de Carnaval Flashbacks",
+    tituloSeo:
+      "Grito de Carnaval Flashbacks, Festa Anos 70, 80, 90 e 2000 em Curitiba | Clay Highway Bar",
+    seoDescription:
+      "Grito de Carnaval Flashbacks no Clay Highway Bar, Curitiba, sábado 30/01/2027. Os maiores hits dos anos 70, 80, 90 e 2000: Bee Gees, ABBA, Madonna, Michael Jackson, A-ha e Roxette.",
+    publishedAt: "2026-12-09",
+    date: "2027-01-30",
+    time: "20:00",
+    ocultarHorario: true,
+    genre: "Flashback anos 70, 80, 90 e 2000",
+    banner: "/grito-de-carnaval-flashbacks-clay-highway-bar-30-01-2027.jpg",
+    bannerAlt:
+      "Arte do Grito de Carnaval Flashbacks no Clay Highway Bar em Curitiba, sábado 30/01, flashbacks dos anos 70, 80, 90 e 2000",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/gritocarnaval",
+    lineup: [],
+    setlist: ["Bee Gees", "ABBA", "Madonna", "Michael Jackson", "A-ha", "Roxette", "Cyndi Lauper", "Kasino"],
+    venue: CLAY_HIGHWAY,
+    description:
+      "Grito de Carnaval Flashbacks: no Clay, a festa começa antes! 🎭🪩 No sábado, 30/01, os maiores hits de 4 décadas em uma noite que promete não deixar ninguém parado.\n\n🎶 Bee Gees, ABBA, Madonna, Michael Jackson, A-ha, Roxette, Cyndi Lauper, Kasino e muitos outros ícones que marcaram gerações. Flashbacks dos anos 70, 80, 90 e 2000, dos embalos da Disco Music aos hits mais contagiantes do Pop e da Dance Music.\n\nMuita alegria, música boa, gente animada e uma pista pronta para dançar sem hora para acabar!\n\nNão é só festa. É Clay! 📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos acompanhados por um dos pais, com documentos dos pais e do menor, ou com autorização por escrito de um dos pais assinada no gov.",
+      },
+      {
+        title: "Cancelamento de pedidos pagos",
+        text: "Feito diretamente na plataforma Meaple. Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos exclusivamente pela plataforma Meaple, contratada pelo Clay apenas como intermediadora. Toda a gestão de cancelamentos, reembolsos, parcelamentos e cobrança de taxas é feita diretamente pela Meaple, conforme as políticas da própria plataforma. As taxas de serviço são aplicadas automaticamente pela Meaple, podendo variar de acordo com o tipo de ingresso, forma de pagamento e parcelamento escolhido. Em caso de dúvidas sobre pagamentos, reembolsos ou taxas, entrar em contato com o suporte da Meaple.",
+      "Dúvidas sobre ingressos ou evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
+  {
+    id: "ls-jack-curitiba-dvl-rock-festival-18-02",
+    title: "LS Jack em Curitiba, DVL Rock Festival",
+    tituloSeo:
+      "LS Jack em Curitiba, DVL Rock Festival no Clay Highway Bar",
+    seoDescription:
+      "Show da banda LS Jack em Curitiba no DVL Rock Festival, quinta 18/02/2027, no Clay Highway Bar. Ingressos pela Ticketmaster. Classificação 18 anos.",
+    date: "2027-02-18",
+    time: "21:00",
+    timeNote: "Portões 19h",
+    ocultarHorario: true,
+    genre: "Rock nacional",
+    featured: true,
+    banner: "/ls-jack-curitiba-clay-highway-bar-18-02-2027.jpg",
+    bannerAlt:
+      "Arte do DVL Rock Festival com a banda LS Jack em Curitiba, 18/02, no Clay Highway Bar",
+    plataforma: "Ticketmaster",
+    linkIngresso: "https://www.ticketmaster.com.br/event/ls-jack-curitiba",
+    lineup: [{ name: "LS Jack" }],
+    venue: CLAY_HIGHWAY,
+    description:
+      "A banda LS Jack faz show em Curitiba! 🎸 O DVL Rock Festival traz o LS Jack ao palco do Clay Highway Bar na quinta, 18/02.\n\nIngressos à venda pela Ticketmaster, com limite de 10 ingressos por CPF. Também há bilheteria física na Associação Duovizinhense de Rock'n Roll, sem taxa de serviço.\n\n📍 Clay Highway Bar, Linha Verde (BR-116), 17.253, Capão Raso, Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Menores de 18 anos somente acompanhados do responsável legal.",
+      },
+      {
+        title: "Limite de compra",
+        text: "Até 10 ingressos por CPF.",
+      },
+    ],
+    ticketFooter: [
+      "Os ingressos são vendidos pela Ticketmaster. Bilheteria física na Associação Duovizinhense de Rock'n Roll, sem taxa de serviço.",
+      "Dúvidas sobre o evento? Entre em contato com nosso SAC pelo WhatsApp: (41) 99677-5930",
+    ],
+  },
+  {
+    id: "clube-80-flashback-marion-k-14-03",
+    title: "Clube 80 Flashback com Marion K + DJ Jeison Sales",
+    tituloSeo:
+      "Marion K em Curitiba, Clube 80 Flashback com DJ Jeison Sales | Clay Highway Bar",
+    seoDescription:
+      "Marion K ao vivo no Clay Highway Bar, Curitiba, domingo 14/03/2027, no Clube 80 Flashback com DJ Jeison Sales. Hits como It Feels So Good, Love Me Baby e What Can I Do.",
+    publishedAt: "2026-11-16",
+    date: "2027-03-14",
+    time: "18:00",
+    horaFim: "23:00",
+    ocultarHorario: true,
+    genre: "Flashback / Dance Music",
+    featured: true,
+    banner: "/clube-80-flashback-marion-k-dj-jeison-sales-clay-highway-bar-14-03-2027.jpg",
+    bannerAlt:
+      "Arte do Clube 80 Flashback com Marion K e DJ Jeison Sales no Clay Highway Bar em Curitiba, 14/03",
+    plataforma: "Meaple",
+    linkIngresso: "https://meaple.com.br/clayhighwaybar/marionk",
+    lineup: [
+      { name: "Marion K", role: "Ao vivo" },
+      { name: "DJ Jeison Sales" },
+    ],
+    venue: CLAY_HIGHWAY,
+    description:
+      "A musa internacional do flashback está chegando ao Clay! 🌟 Diretamente da Jamaica, Marion K, a cantora que conquistou o Brasil com sucessos como It Feels So Good, Love Me Baby e What Can I Do, sobe ao palco para uma noite de pura nostalgia da Dance Music dos anos 90 e 2000.\n\n🎤 Não é só uma festa tocando flashbacks. É a voz original de hits que marcaram uma geração, ao vivo, no palco do Clay!\n\n🎧 E a festa não para: o DJ Jeison Sales comanda a pista com os grandes clássicos da Dance Music e os hits dos anos 80, 90 e 2000.\n\nTem lista VIP com desconto para pagamento na entrada da casa: é só colocar o nome na lista pelo site do Clay.\n\nNão é só festa. É Clay! 📍 Clay Highway Bar, referência em rock e música ao vivo em Curitiba.",
+    policies: [
+      {
+        title: "Classificação etária",
+        text: "18 anos. Permitida a entrada de menores de 18 anos acompanhados por um dos pais, com documentos dos pais e do menor, ou com autorização por escrito de um dos pais assinada no gov.",
+      },
+      {
+        title: "Cancelamento de pedidos pagos",
+        text: "Feito diretamente na plataforma Meaple. Cancelamentos aceitos até 7 dias após a compra, desde que a solicitação seja enviada até 48 horas antes do início do evento.",
       },
     ],
     ticketFooter: [
